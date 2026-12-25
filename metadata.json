@@ -1,0 +1,6 @@
+{
+  "name": "SoundHalo",
+  "description": "AI-powered environmental sound awareness and accessibility platform for deaf and hard-of-hearing individuals.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

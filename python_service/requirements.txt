@@ -1,0 +1,12 @@
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+pydantic>=2.8.0
+numpy>=1.26.0
+scipy>=1.13.0
+soundfile>=0.12.1
+tensorflow>=2.16.0
+tensorflow-hub>=0.16.1
+paho-mqtt>=2.1.0
+# Uncomment on Raspberry Pi hardware:
+# RPi.GPIO>=0.7.1
+# rpi_ws281x>=5.0.0
