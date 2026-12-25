@@ -69,6 +69,13 @@ export function triggerBrowserVibration(segments: number[]): boolean {
   return false;
 }
 
+/** Local calendar day (YYYY-MM-DD), so "today" matches the user's own clock. */
+export function localDayKey(value: string | Date): string {
+  const d = typeof value === 'string' ? new Date(value) : value;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 export function formatRelativeTime(isoString: string): string {
   const diffSec = Math.round((Date.now() - Date.parse(isoString)) / 1000);
   if (Number.isNaN(diffSec)) return 'Unknown';

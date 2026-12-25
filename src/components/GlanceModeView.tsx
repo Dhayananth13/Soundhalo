@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Check,
   Maximize2,
@@ -22,6 +23,7 @@ import {
   HapticPatternBars,
   SoundCategoryIcon,
   getPriorityMeta,
+  getSignalTone,
 } from '../lib/soundVisuals';
 import { formatRelativeTime, triggerBrowserVibration } from '../lib/audio';
 
@@ -50,6 +52,7 @@ export function GlanceModeView({
   onToggleStandalone,
   onExit,
 }: GlanceModeViewProps) {
+  const [playKey, setPlayKey] = useState(0);
   const shown = activeEvent ?? latestEvent;
   const isCritical = shown?.priority === 'critical' && !shown.acknowledged;
   const activeProfile =
@@ -57,52 +60,55 @@ export function GlanceModeView({
     ENVIRONMENT_PROFILES[0];
   const animateFlash = settings.visualFlashing && !settings.reducedMotionAlerts;
   const durationLabel = formatDurationLabel(shown?.durationMs);
+  const needsAttention = Boolean(shown && !shown.acknowledged);
+  const tone = shown ? getSignalTone(shown.ledColor) : '#45526A';
+  const outlineButton =
+    'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border px-4 text-base font-medium';
+  const feedbackClass = (value: UserFeedbackType) =>
+    shown?.userFeedback === value ? 'border-white bg-white/25' : 'border-white/50 hover:bg-white/15';
+
+  const facts = shown
+    ? [
+        `${getPriorityMeta(shown.priority).label} priority`,
+        `${Math.round(shown.confidence * 100)}% confidence`,
+        shown.loudnessLevel ? getLoudnessLabel(shown.loudnessLevel) : null,
+        durationLabel,
+        formatRelativeTime(shown.timestamp),
+        shown.source === 'demo' ? 'Demo' : null,
+      ].filter(Boolean)
+    : [];
 
   return (
     <div
       data-testid="glance-mode-view"
-      className={
-        standalone
-          ? 'min-h-screen w-full flex flex-col justify-between bg-[#06090D] text-white p-6 sm:p-10'
-          : 'rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-[#0B0F14] text-white min-h-[72vh] flex flex-col justify-between p-6 sm:p-10'
-      }
+      className={`on-signal flex flex-col justify-between gap-8 p-5 text-white transition-colors duration-300 motion-reduce:transition-none sm:p-8 ${
+        standalone ? 'min-h-dvh w-full' : 'min-h-[72vh] rounded-xl'
+      }`}
+      style={{ backgroundColor: needsAttention ? tone : '#101B33' }}
     >
-      {/* Top quiet utility bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
-        <div className="flex items-center gap-2.5">
-          {wsConnected && (
-            <span className="h-2 w-2 rounded-full bg-emerald-400" aria-hidden="true" />
-          )}
-          <span className="text-slate-200 font-medium">
-            Glance Mode · {activeProfile.label} profile
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{micActive ? 'Mic listening' : 'Mic idle'}</span>
-        </div>
-
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-medium">
+        <p>
+          {activeProfile.label} profile, {micActive ? 'listening' : 'microphone off'}
+          {!wsConnected && ', reconnecting'}
+        </p>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={onToggleStandalone}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+            className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/50 px-3.5 hover:bg-white/15"
           >
             {standalone ? (
-              <>
-                <Minimize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Back to dashboard
-              </>
+              <Minimize2 className="h-4 w-4" aria-hidden="true" />
             ) : (
-              <>
-                <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Full screen
-              </>
+              <Maximize2 className="h-4 w-4" aria-hidden="true" />
             )}
+            {standalone ? 'Back to dashboard' : 'Full screen'}
           </button>
           {!standalone && (
             <button
               type="button"
               onClick={onExit}
-              className="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 hover:text-white cursor-pointer"
+              className="min-h-10 cursor-pointer rounded-lg px-3 hover:bg-white/15"
             >
               Exit
             </button>
@@ -110,151 +116,86 @@ export function GlanceModeView({
         </div>
       </div>
 
-      {/* Central watch-style halo */}
-      <div className="flex-1 flex flex-col items-center justify-center text-center py-8 sm:py-12 gap-7">
-        <div className="relative flex h-44 w-44 sm:h-56 sm:w-56 items-center justify-center">
-          <span
-            aria-hidden="true"
-            className={`absolute inset-0 rounded-full transition-colors duration-300 ${
-              shown && !shown.acknowledged && animateFlash
-                ? isCritical
-                  ? 'animate-halo-urgent'
-                  : 'animate-halo-slow'
-                : ''
-            }`}
-            style={{
-              border: `5px solid ${shown ? shown.ledColor : '#334155'}`,
-              backgroundColor: shown
-                ? `${shown.ledColor}${shown.acknowledged ? '14' : '28'}`
-                : 'rgba(30, 41, 59, 0.35)',
-              boxShadow:
-                shown && !shown.acknowledged
-                  ? `0 0 48px -6px ${shown.ledColor}99`
-                  : 'none',
-            }}
-          />
-          <span style={{ color: shown ? shown.ledColor : '#64748B' }} className="relative z-10">
-            {shown ? (
-              <SoundCategoryIcon
-                category={shown.category}
-                className="h-16 w-16 sm:h-20 sm:w-20"
-              />
-            ) : (
-              <Vibrate className="h-14 w-14 opacity-50" aria-hidden="true" />
-            )}
-          </span>
+      {!shown ? (
+        <div className="max-w-xl">
+          <h1 className="text-[clamp(3.5rem,14vw,9rem)] font-bold leading-[0.95] tracking-[-0.035em]">
+            All quiet
+          </h1>
+          <p className="mt-4 text-xl">New alerts appear here automatically.</p>
         </div>
-
-        {!shown ? (
-          <div className="space-y-2 max-w-md">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
-              All quiet
-            </h2>
-            <p className="text-sm sm:text-base text-slate-400">
-              High-contrast wearable view ready. New alerts appear here automatically over WebSocket.
-            </p>
+      ) : (
+        <div role={isCritical ? 'alert' : 'status'} className="flex flex-col gap-6">
+          <span
+            className="relative flex h-28 w-28 items-center justify-center rounded-full sm:h-36 sm:w-36"
+            style={{ backgroundColor: needsAttention ? 'rgba(0,0,0,0.16)' : tone }}
+          >
+            {needsAttention && (
+              <span
+                aria-hidden="true"
+                className={`absolute inset-0 rounded-full border-[6px] border-white/80 ${
+                  animateFlash ? (isCritical ? 'animate-halo-urgent' : 'animate-halo-slow') : ''
+                }`}
+              />
+            )}
+            <SoundCategoryIcon category={shown.category} className="h-14 w-14 sm:h-18 sm:w-18" />
+          </span>
+          <h1 className="text-[clamp(3.25rem,13vw,9rem)] font-bold leading-[0.92] tracking-[-0.035em]">
+            {getCategoryLabel(shown.category)}
+          </h1>
+          <p className="max-w-3xl text-xl leading-snug sm:text-2xl">{shown.recommendedAction}</p>
+          <div className="w-64 max-w-full">
+            <HapticPatternBars pattern={shown.hapticPattern} color="#FFFFFF" playKey={playKey} />
+            <p className="mt-2 text-base">{shown.hapticLabel}</p>
           </div>
-        ) : (
-          <div className="space-y-3 max-w-xl">
-            <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-sm text-slate-400">
-              <span className={getPriorityMeta(shown.priority).textClass}>
-                {getPriorityMeta(shown.priority).label}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="tabular-nums font-medium text-white">
-                {Math.round(shown.confidence * 100)}%
-              </span>
-              {shown.loudnessLevel && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>
-                    {getLoudnessLabel(shown.loudnessLevel)}
-                    {typeof shown.loudnessDb === 'number'
-                      ? ` (${shown.loudnessDb.toFixed(0)} dBFS)`
-                      : ''}
-                  </span>
-                </>
-              )}
-              {durationLabel && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="tabular-nums">{durationLabel}</span>
-                </>
-              )}
-              {shown.source === 'demo' && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="font-semibold text-amber-400">DEMO</span>
-                </>
-              )}
-            </div>
+          <ul className="flex flex-wrap gap-x-6 gap-y-1 text-base tabular-nums">
+            {facts.map((fact) => (
+              <li key={fact}>{fact}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
-            <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-white">
-              {getCategoryLabel(shown.category)}
-            </h2>
-
-            <p className="text-base sm:text-lg text-slate-300 leading-relaxed">
-              {shown.recommendedAction}
-            </p>
-
-            <div className="w-56 mx-auto pt-2">
-              <HapticPatternBars pattern={shown.hapticPattern} color={shown.ledColor} />
-              <p className="mt-2 text-xs text-slate-400 tabular-nums">
-                {shown.hapticLabel} · {formatRelativeTime(shown.timestamp)}
-              </p>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Bottom large touch-friendly controls */}
       {shown && (
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-4 border-t border-slate-800/80">
+        <div className="flex flex-wrap items-center gap-2.5">
           {!shown.acknowledged && (
             <button
               type="button"
               onClick={() => onAcknowledge(shown.id)}
-              className="inline-flex items-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold text-white cursor-pointer hover:opacity-90"
-              style={{ backgroundColor: isCritical ? '#DC2626' : '#0891B2' }}
+              className="inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-8 text-lg font-semibold text-slate-900 hover:bg-slate-100 sm:w-auto"
             >
-              <Check className="h-4.5 w-4.5" aria-hidden="true" />
+              <Check className="h-5 w-5" aria-hidden="true" />
               Acknowledge
             </button>
           )}
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
+              setPlayKey((k) => k + 1);
               triggerBrowserVibration(
                 getHapticVibrationArray(shown.hapticPattern, settings.hapticIntensity)
-              )
-            }
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 px-5 py-3 text-sm font-medium text-slate-200 hover:bg-slate-800 cursor-pointer"
+              );
+            }}
+            className={`${outlineButton} border-white/50 hover:bg-white/15`}
           >
-            <Vibrate className="h-4.5 w-4.5" aria-hidden="true" />
-            Replay pulse
+            <Vibrate className="h-5 w-5" aria-hidden="true" />
+            Replay
           </button>
           <button
             type="button"
+            aria-pressed={shown.userFeedback === 'confirmed'}
             onClick={() => onFeedback(shown.id, 'confirmed')}
-            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium cursor-pointer ${
-              shown.userFeedback === 'confirmed'
-                ? 'border-emerald-500/60 bg-emerald-500/20 text-emerald-300'
-                : 'border-slate-700 text-slate-200 hover:bg-slate-800'
-            }`}
+            className={`${outlineButton} ${feedbackClass('confirmed')}`}
           >
-            <ThumbsUp className="h-4 w-4" aria-hidden="true" />
+            <ThumbsUp className="h-5 w-5" aria-hidden="true" />
             Correct
           </button>
           <button
             type="button"
+            aria-pressed={shown.userFeedback === 'false_alarm'}
             onClick={() => onFeedback(shown.id, 'false_alarm')}
-            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium cursor-pointer ${
-              shown.userFeedback === 'false_alarm'
-                ? 'border-amber-500/60 bg-amber-500/20 text-amber-300'
-                : 'border-slate-700 text-slate-200 hover:bg-slate-800'
-            }`}
+            className={`${outlineButton} ${feedbackClass('false_alarm')}`}
           >
-            <ThumbsDown className="h-4 w-4" aria-hidden="true" />
+            <ThumbsDown className="h-5 w-5" aria-hidden="true" />
             False alarm
           </button>
         </div>

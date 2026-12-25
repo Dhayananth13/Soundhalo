@@ -2,9 +2,57 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "DM Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Archivo", system-ui, sans-serif;
+  --font-sans: "Archivo", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+
+  /* Slightly larger small text: alerts must be readable at a glance */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+
+  --color-brand-50: #eef4ff;
+  --color-brand-200: #c4d7ff;
+  --color-brand-300: #a3c1ff;
+  --color-brand-400: #82a9ff;
+  --color-brand-500: #2b5fd9;
+  --color-brand-600: #234fb8;
+  --color-brand-700: #1e449f;
+  --color-brand-800: #1b3a85;
+
+  --color-slate-50: #f6f8fb;
+  --color-slate-100: #eaeef4;
+  --color-slate-200: #d9dfe8;
+  --color-slate-300: #b9c3d1;
+  --color-slate-400: #98a5b8;
+  --color-slate-500: #56637a;
+  --color-slate-600: #45526a;
+  --color-slate-700: #33405a;
+  --color-slate-800: #223050;
+  --color-slate-900: #14203a;
+  --color-slate-950: #0c1526;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-line: var(--line);
+}
+
+:root {
+  --page: #f3f5f8;
+  --card: #ffffff;
+  --line: #d9dfe8;
+  --chart-other: #7d93b8;
+  --chart-critical: #be2f27;
+}
+
+.dark {
+  --page: #0c1526;
+  --card: #142038;
+  --line: #2a3857;
+  --chart-other: #6d8ac0;
+  --chart-critical: #f0675e;
+  color-scheme: dark;
 }
 
 @layer base {
@@ -16,15 +64,45 @@
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.012em;
   }
 
   body {
-    @apply bg-[#F4F6F9] text-slate-900 dark:bg-[#0B0F14] dark:text-slate-100 transition-colors duration-200;
+    @apply bg-page text-slate-900 dark:text-slate-100;
   }
 
   :focus-visible {
-    outline: 2px solid #22d3ee;
+    outline: 3px solid var(--color-brand-500);
     outline-offset: 2px;
+  }
+
+  .dark :focus-visible,
+  .on-signal :focus-visible {
+    outline-color: #ffffff;
+  }
+
+  /* Comfortable touch targets on phones and tablets */
+  @media (pointer: coarse) {
+    button:not(.dense),
+    select,
+    input:not([type="checkbox"], [type="range"]) {
+      min-height: 44px;
+    }
+
+    input[type="range"] {
+      height: 32px;
+    }
+
+    input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Stops iOS zooming the page when a field is focused */
+    select,
+    input:not([type="checkbox"], [type="range"]) {
+      font-size: 16px;
+    }
   }
 }
 
@@ -32,27 +110,31 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Restrained accessibility-focused visual alert pulses (compositor-only) */
+/* Sound colour chip: deep tone on light surfaces, bright tone on dark ones */
+.signal-chip {
+  color: var(--signal);
+  background-color: color-mix(in srgb, var(--signal) 12%, transparent);
+}
+
+.dark .signal-chip {
+  color: var(--signal-bright);
+  background-color: color-mix(in srgb, var(--signal-bright) 18%, transparent);
+}
+
+/* Alert motion (compositor-only) */
 @keyframes halo-pulse-slow {
-  0%, 100% {
-    opacity: 0.45;
-    transform: scale(0.96);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
+  0%, 100% { opacity: 0.45; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.04); }
 }
 
 @keyframes halo-flash-urgent {
-  0%, 100% {
-    opacity: 0.3;
-    transform: scale(0.98);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.05);
-  }
+  0%, 100% { opacity: 0.3; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+@keyframes haptic-beat {
+  0%, 100% { transform: scaleY(1); }
+  40% { transform: scaleY(1.45); }
 }
 
 .animate-halo-slow {
@@ -63,30 +145,16 @@
   animation: halo-flash-urgent 0.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+.haptic-beat {
+  animation: haptic-beat 0.3s ease-in-out 1 both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-halo-slow,
-  .animate-halo-urgent {
+  .animate-halo-urgent,
+  .haptic-beat {
     animation: none;
     opacity: 1;
     transform: none;
   }
-}
-
-/* Subtle custom scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.42);
 }

@@ -36,9 +36,9 @@ export function SettingsView({
     <div className="space-y-8 max-w-4xl">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="font-display text-3xl font-bold text-slate-900 dark:text-white">
             Settings
-          </h2>
+          </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             AI inference backend selection, privacy safeguards, and safety documentation.
           </p>
@@ -46,7 +46,7 @@ export function SettingsView({
 
         <div className="flex items-center gap-3 shrink-0">
           {notice && (
-            <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">
               {notice}
             </span>
           )}
@@ -54,7 +54,7 @@ export function SettingsView({
             type="button"
             disabled={saving}
             onClick={handleSave}
-            className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             {saving ? 'Saving...' : 'Save settings'}
@@ -63,8 +63,8 @@ export function SettingsView({
       </div>
 
       {/* AI Classification Engine */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#111820] p-6 space-y-5">
-        <div className="border-b border-slate-200 dark:border-slate-800/70 pb-3">
+      <section className="rounded-xl border border-line bg-card p-6 space-y-5">
+        <div className="border-b border-line pb-3">
           <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
             AI sound classification engine
           </h3>
@@ -74,7 +74,7 @@ export function SettingsView({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-          <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4 space-y-1">
+          <div className="rounded-lg border border-line p-4 space-y-1">
             <p className="text-xs text-slate-500 dark:text-slate-400">Local Python YAMNet service</p>
             <p className="font-semibold text-slate-900 dark:text-white">
               {status?.inference.pythonService.reachable
@@ -89,7 +89,7 @@ export function SettingsView({
             </p>
           </div>
 
-          <div className="rounded-lg border border-slate-200 dark:border-slate-800 p-4 space-y-1">
+          <div className="rounded-lg border border-line p-4 space-y-1">
             <p className="text-xs text-slate-500 dark:text-slate-400">Server-side Gemini audio model</p>
             <p className="font-semibold text-slate-900 dark:text-white">
               {status?.inference.geminiService.configured
@@ -116,7 +116,7 @@ export function SettingsView({
                     .value as AppSettings['preferredInferenceBackend'],
                 })
               }
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0E1319] px-3.5 py-2 text-sm text-slate-900 dark:text-white"
+              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-card px-3.5 py-2 text-sm text-slate-900 dark:text-white"
             >
               <option value="auto">Auto (prefer local YAMNet, then server Gemini)</option>
               <option value="python_yamnet">Local Python YAMNet only</option>
@@ -127,8 +127,8 @@ export function SettingsView({
       </section>
 
       {/* Privacy & Data Handling */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#111820] p-6 space-y-4">
-        <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800/70 pb-3">
+      <section className="rounded-xl border border-line bg-card p-6 space-y-4">
+        <div className="flex items-center gap-2 border-b border-line pb-3">
           <ShieldCheck className="h-4.5 w-4.5 text-emerald-500" aria-hidden="true" />
           <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
             Privacy & audio protection
@@ -150,11 +150,11 @@ export function SettingsView({
             onChange={(e) =>
               setDraft({ ...draft, localProcessingOnly: e.target.checked })
             }
-            className="h-4.5 w-4.5 accent-cyan-500 rounded cursor-pointer mt-1 shrink-0"
+            className="h-4.5 w-4.5 accent-brand-500 rounded cursor-pointer mt-1 shrink-0"
           />
         </label>
 
-        <div className="rounded-lg border border-slate-200 dark:border-slate-800 px-4 py-3 text-xs text-slate-600 dark:text-slate-400 space-y-1">
+        <div className="rounded-lg border border-line px-4 py-3 text-xs text-slate-600 dark:text-slate-400 space-y-1">
           <p className="font-semibold text-slate-800 dark:text-slate-200">
             Raw audio recording storage: Disabled (enforced)
           </p>
@@ -166,7 +166,7 @@ export function SettingsView({
 
       {/* Safety Notice */}
       <section className="rounded-xl border border-amber-500/30 bg-amber-500/8 p-6 flex items-start gap-3.5">
-        <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
+        <AlertTriangle className="h-5 w-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
         <div className="space-y-1 text-sm text-amber-900 dark:text-amber-200">
           <h3 className="font-semibold">Important safety disclaimer</h3>
           <p className="text-xs leading-relaxed opacity-90">
