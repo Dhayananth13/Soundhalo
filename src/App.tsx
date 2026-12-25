@@ -28,8 +28,7 @@ import {
   measureAudioBlobMetrics,
   triggerBrowserVibration,
 } from './lib/audio';
-import { Sidebar } from './components/Sidebar';
-import { TopBar } from './components/TopBar';
+import { AppHeader, MobileTabBar } from './components/AppHeader';
 import { ActiveAlertBanner } from './components/ActiveAlertBanner';
 import { OverviewView } from './components/OverviewView';
 import { LiveDetectionView } from './components/LiveDetectionView';
@@ -53,7 +52,6 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>(() =>
     isInitialGlanceStandalone() ? 'glance' : 'overview'
   );
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -621,33 +619,23 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen bg-[#F4F6F9] dark:bg-[#0B0F14] text-slate-900 dark:text-slate-100 ${
+      className={`app-ground min-h-screen text-slate-900 dark:text-slate-100 ${
         settings.highContrast ? 'contrast-125' : ''
       }`}
     >
-      <Sidebar
+      <AppHeader
         active={activeSection}
-        onNavigate={handleNavigate}
-        mobileOpen={mobileNavOpen}
-        onCloseMobile={() => setMobileNavOpen(false)}
+        status={status}
+        wsConnected={wsConnected}
+        micActive={micActive}
+        theme={settings.theme}
+        userName={settings.userName}
         unacknowledgedCount={unacknowledgedCount}
+        onToggleTheme={handleToggleTheme}
+        onNavigate={handleNavigate}
       />
 
-      <div className="lg:pl-64 flex flex-col min-h-screen">
-        <TopBar
-          activeSection={activeSection}
-          status={status}
-          wsConnected={wsConnected}
-          micActive={micActive}
-          micPermission={micPermission}
-          theme={settings.theme}
-          userName={settings.userName}
-          onOpenMobileNav={() => setMobileNavOpen(true)}
-          onToggleTheme={handleToggleTheme}
-          onNavigate={handleNavigate}
-        />
-
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-7 max-w-[1360px] w-full mx-auto space-y-6">
+        <main className="mx-auto w-full max-w-[1360px] space-y-6 px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-10 lg:pt-7">
           {loadError && (
             <div
               role="alert"
@@ -657,41 +645,45 @@ export default function App() {
             </div>
           )}
 
-          {activeBannerEvent && activeSection !== 'glance' && (
+          {activeBannerEvent && activeSection !== 'glance' && activeSection !== 'overview' && (
             <ActiveAlertBanner
               event={activeBannerEvent}
               settings={settings}
               onAcknowledge={(id) => handleAcknowledge(id, true)}
-              onFeedback={(id, feedback) => handleFeedback(id, feedback)}
             />
           )}
 
           {loading ? (
             <div className="space-y-6 animate-pulse" aria-busy="true" aria-label="Loading SoundHalo">
-              <div className="h-24 rounded-xl bg-slate-200 dark:bg-slate-800/60" />
+              <div className="h-24 rounded-xl bg-slate-200 dark:bg-slate-800" />
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-                <div className="h-28 rounded-xl bg-slate-200 dark:bg-slate-800/60" />
-                <div className="h-28 rounded-xl bg-slate-200 dark:bg-slate-800/60" />
-                <div className="h-28 rounded-xl bg-slate-200 dark:bg-slate-800/60" />
-                <div className="h-28 rounded-xl bg-slate-200 dark:bg-slate-800/60" />
+                <div className="h-28 rounded-xl bg-slate-200 dark:bg-slate-800" />
+                <div className="h-28 rounded-xl bg-slate-200 dark:bg-slate-800" />
+                <div className="h-28 rounded-xl bg-slate-200 dark:bg-slate-800" />
+                <div className="h-28 rounded-xl bg-slate-200 dark:bg-slate-800" />
               </div>
-              <div className="h-72 rounded-xl bg-slate-200 dark:bg-slate-800/60" />
+              <div className="h-72 rounded-xl bg-slate-200 dark:bg-slate-800" />
             </div>
           ) : (
             <>
               {activeSection === 'overview' && (
                 <OverviewView
                   events={events}
+                  activeEvent={activeBannerEvent}
+                  configs={configs}
                   status={status}
                   settings={settings}
                   micActive={micActive}
                   micPaused={micPaused}
-                  micPermission={micPermission}
                   micError={micError}
                   onStartMic={handleStartMic}
                   onPauseMic={handlePauseMic}
                   onStopMic={handleStopMic}
                   onAcknowledge={(id) => handleAcknowledge(id, true)}
+                  onFeedback={(id, feedback) => {
+                    handleFeedback(id, feedback).catch(() => undefined);
+                  }}
+                  onSaveConfigs={handleSaveConfigs}
                   onApplyProfile={(profileId) => {
                     handleApplyProfile(profileId).catch(() => undefined);
                   }}
@@ -790,8 +782,17 @@ export default function App() {
               )}
             </>
           )}
+
+          <footer className="border-t border-line pt-5 text-sm text-slate-600 dark:text-slate-300">
+            SoundHalo is an assistive awareness tool, not a certified emergency-warning device.
+          </footer>
         </main>
-      </div>
+
+      <MobileTabBar
+        active={activeSection}
+        unacknowledgedCount={unacknowledgedCount}
+        onNavigate={handleNavigate}
+      />
     </div>
   );
 }

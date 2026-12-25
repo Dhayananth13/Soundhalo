@@ -18,8 +18,8 @@ import {
   getSourceLabel,
 } from '../shared/alertEngine';
 import type { SoundCategoryId, SoundEvent, UserFeedbackType } from '../shared/types';
-import { SoundCategoryIcon, getPriorityMeta } from '../lib/soundVisuals';
-import { formatTimestamp } from '../lib/audio';
+import { SoundCategoryIcon, getPriorityMeta, signalVars } from '../lib/soundVisuals';
+import { formatTimestamp, localDayKey } from '../lib/audio';
 
 interface HistoryViewProps {
   events: SoundEvent[];
@@ -49,7 +49,7 @@ export function HistoryView({
     const list = events.filter((ev) => {
       if (categoryFilter !== 'all' && ev.category !== categoryFilter) return false;
       if (priorityFilter !== 'all' && ev.priority !== priorityFilter) return false;
-      if (dateFilter && ev.timestamp.slice(0, 10) !== dateFilter) return false;
+      if (dateFilter && localDayKey(ev.timestamp) !== dateFilter) return false;
       if (q) {
         const hay = `${getCategoryLabel(ev.category)} ${ev.rawLabel} ${ev.explanation} ${ev.recommendedAction}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -90,9 +90,9 @@ export function HistoryView({
       {/* Header & actions */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+          <h1 className="font-display text-3xl font-bold text-slate-900 dark:text-white">
             Sound event history
-          </h2>
+          </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400">
             Stored in SQLite without raw audio recordings. Showing{' '}
             <span className="tabular-nums font-medium">{filtered.length}</span> of{' '}
@@ -105,7 +105,7 @@ export function HistoryView({
             type="button"
             onClick={handleExportCsv}
             disabled={filtered.length === 0}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Export CSV
@@ -115,7 +115,7 @@ export function HistoryView({
             type="button"
             onClick={() => setConfirmOpen(true)}
             disabled={events.length === 0}
-            className="inline-flex items-center gap-2 rounded-lg border border-red-500/30 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-full border border-red-500/30 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             Clear history
@@ -124,7 +124,7 @@ export function HistoryView({
       </div>
 
       {/* Filter toolbar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#111820] p-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 rounded-xl border border-line bg-card p-4">
         <label className="relative lg:col-span-2 block">
           <span className="sr-only">Search by sound name</span>
           <Search
@@ -145,7 +145,7 @@ export function HistoryView({
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111820] px-3 py-2 text-sm text-slate-900 dark:text-white"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-card px-3 py-2 text-sm text-slate-900 dark:text-white"
           >
             <option value="all">All categories</option>
             {SOUND_CATEGORIES.map((cat) => (
@@ -162,7 +162,7 @@ export function HistoryView({
           <select
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111820] px-3 py-2 text-sm text-slate-900 dark:text-white"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-card px-3 py-2 text-sm text-slate-900 dark:text-white"
           >
             <option value="all">All priorities</option>
             <option value="critical">Critical</option>
@@ -187,7 +187,7 @@ export function HistoryView({
             <select
               value={sortOrder}
               onChange={(e) => setSortOrder(e.target.value as 'newest' | 'oldest')}
-              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#111820] px-2.5 py-2 text-xs text-slate-900 dark:text-white"
+              className="rounded-lg border border-slate-300 dark:border-slate-700 bg-card px-2.5 py-2 text-xs text-slate-900 dark:text-white"
             >
               <option value="newest">Newest</option>
               <option value="oldest">Oldest</option>
@@ -197,7 +197,7 @@ export function HistoryView({
       </div>
 
       {/* Data table */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#111820] overflow-hidden">
+      <div className="rounded-xl border border-line bg-card overflow-hidden">
         {filtered.length === 0 ? (
           <div className="px-6 py-16 text-center space-y-2">
             <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
@@ -208,10 +208,95 @@ export function HistoryView({
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          {/* Phones: one readable card per event instead of a sideways-scrolling table */}
+          <ul className="divide-y divide-line md:hidden">
+            {filtered.map((ev) => {
+              const priorityMeta = getPriorityMeta(ev.priority);
+              const label = getCategoryLabel(ev.category);
+              const feedbackClass = (value: UserFeedbackType) =>
+                ev.userFeedback === value
+                  ? 'border-brand-500 bg-brand-500/12 text-brand-700 dark:text-brand-300'
+                  : 'border-slate-300 dark:border-slate-700';
+              return (
+                <li key={ev.id} className="space-y-3 p-4">
+                  <div className="flex items-start gap-3">
+                    <span
+                      className="signal-chip flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
+                      style={signalVars(ev.ledColor)}
+                    >
+                      <SoundCategoryIcon category={ev.category} className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-base font-semibold">{label}</p>
+                      <p className="text-sm text-slate-600 tabular-nums dark:text-slate-300">
+                        {formatTimestamp(ev.timestamp)}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right text-sm">
+                      <p className="font-semibold tabular-nums">{Math.round(ev.confidence * 100)}%</p>
+                      <p className={priorityMeta.textClass}>{priorityMeta.label}</p>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-600 dark:text-slate-300">
+                    {getAlertStatusLabel(ev.alertStatus)}, {getSourceLabel(ev.source)}
+                  </p>
+                  <div className="grid grid-cols-2 gap-2 text-sm font-medium">
+                    <button
+                      type="button"
+                      aria-pressed={ev.userFeedback === 'confirmed'}
+                      onClick={() => onFeedback(ev.id, 'confirmed')}
+                      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border ${feedbackClass('confirmed')}`}
+                    >
+                      <ThumbsUp className="h-4 w-4" aria-hidden="true" />
+                      Correct
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={ev.userFeedback === 'false_alarm'}
+                      onClick={() => onFeedback(ev.id, 'false_alarm')}
+                      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border ${feedbackClass('false_alarm')}`}
+                    >
+                      <ThumbsDown className="h-4 w-4" aria-hidden="true" />
+                      False alarm
+                    </button>
+                    <select
+                      aria-label={`Relabel ${label} event`}
+                      value={ev.userFeedback === 'relabelled' ? ev.correctedCategory ?? '' : ''}
+                      onChange={(e) =>
+                        e.target.value &&
+                        onFeedback(ev.id, 'relabelled', e.target.value as SoundCategoryId)
+                      }
+                      className={`min-h-11 min-w-0 rounded-lg border bg-card px-2 ${feedbackClass('relabelled')}`}
+                    >
+                      <option value="">Relabel as</option>
+                      {SOUND_CATEGORIES.map((cat) => (
+                        <option key={cat} value={cat}>
+                          {getCategoryLabel(cat)}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() => onAcknowledge(ev.id, !ev.acknowledged)}
+                      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full ${
+                        ev.acknowledged
+                          ? 'border border-slate-300 dark:border-slate-700'
+                          : 'bg-brand-500 text-white'
+                      }`}
+                    >
+                      <Check className="h-4 w-4" aria-hidden="true" />
+                      {ev.acknowledged ? 'Acknowledged' : 'Acknowledge'}
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <tr className="border-b border-line text-xs font-medium text-slate-500 dark:text-slate-400">
                   <th className="py-3 pl-5 pr-3 whitespace-nowrap">Sound</th>
                   <th className="py-3 px-3 whitespace-nowrap">Time</th>
                   <th className="py-3 px-3 whitespace-nowrap text-right">Confidence</th>
@@ -222,7 +307,7 @@ export function HistoryView({
                   <th className="py-3 pl-3 pr-5 whitespace-nowrap text-right">Acknowledged</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800/70 text-sm">
+              <tbody className="divide-y divide-line text-sm">
                 {filtered.map((ev) => {
                   const priorityMeta = getPriorityMeta(ev.priority);
                   return (
@@ -233,8 +318,8 @@ export function HistoryView({
                       <td className="py-3.5 pl-5 pr-3">
                         <div className="flex items-center gap-3 min-w-[160px]">
                           <span
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-                            style={{ backgroundColor: `${ev.ledColor}1F`, color: ev.ledColor }}
+                            className="signal-chip flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                            style={signalVars(ev.ledColor)}
                           >
                             <SoundCategoryIcon category={ev.category} className="h-4 w-4" />
                           </span>
@@ -273,8 +358,8 @@ export function HistoryView({
                         <span
                           className={
                             ev.source === 'demo'
-                              ? 'text-amber-600 dark:text-amber-400 font-medium'
-                              : 'text-cyan-700 dark:text-cyan-400 font-medium'
+                              ? 'text-amber-700 dark:text-amber-400 font-medium'
+                              : 'text-brand-700 dark:text-brand-400 font-medium'
                           }
                         >
                           {getSourceLabel(ev.source)}
@@ -287,7 +372,7 @@ export function HistoryView({
                               aria-label="Select corrected category"
                               value={relabelValue}
                               onChange={(e) => setRelabelValue(e.target.value as SoundCategoryId)}
-                              className="rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0E1319] px-1.5 py-1 text-xs text-slate-900 dark:text-white"
+                              className="rounded border border-slate-300 dark:border-slate-700 bg-card px-1.5 py-1 text-xs text-slate-900 dark:text-white"
                             >
                               {SOUND_CATEGORIES.map((cat) => (
                                 <option key={cat} value={cat}>
@@ -301,7 +386,7 @@ export function HistoryView({
                                 onFeedback(ev.id, 'relabelled', relabelValue);
                                 setRelabelRowId(null);
                               }}
-                              className="rounded bg-cyan-500 px-2 py-1 text-[11px] font-semibold text-slate-950 cursor-pointer"
+                              className="rounded bg-brand-500 px-2 py-1 text-xs font-semibold text-white cursor-pointer"
                             >
                               Save
                             </button>
@@ -323,8 +408,8 @@ export function HistoryView({
                               onClick={() => onFeedback(ev.id, 'confirmed')}
                               className={`p-1 rounded cursor-pointer transition-colors ${
                                 ev.userFeedback === 'confirmed'
-                                  ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/15'
-                                  : 'text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                  ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/15'
+                                  : 'text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                               }`}
                             >
                               <ThumbsUp className="h-3.5 w-3.5" aria-hidden="true" />
@@ -336,8 +421,8 @@ export function HistoryView({
                               onClick={() => onFeedback(ev.id, 'false_alarm')}
                               className={`p-1 rounded cursor-pointer transition-colors ${
                                 ev.userFeedback === 'false_alarm'
-                                  ? 'text-amber-600 dark:text-amber-400 bg-amber-500/15'
-                                  : 'text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800'
+                                  ? 'text-amber-700 dark:text-amber-400 bg-amber-500/15'
+                                  : 'text-slate-400 hover:text-amber-700 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                               }`}
                             >
                               <ThumbsDown className="h-3.5 w-3.5" aria-hidden="true" />
@@ -354,7 +439,7 @@ export function HistoryView({
                                 );
                                 setRelabelRowId(ev.id);
                               }}
-                              className="text-[11px] font-medium text-slate-500 dark:text-slate-400 hover:text-cyan-700 dark:hover:text-cyan-400 cursor-pointer"
+                              className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-brand-700 dark:hover:text-brand-400 cursor-pointer"
                             >
                               {ev.userFeedback === 'relabelled' && ev.correctedCategory
                                 ? `→ ${getCategoryLabel(ev.correctedCategory)}`
@@ -371,10 +456,10 @@ export function HistoryView({
                         <button
                           type="button"
                           onClick={() => onAcknowledge(ev.id, !ev.acknowledged)}
-                          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
                             ev.acknowledged
                               ? 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
-                              : 'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 hover:bg-cyan-500/25'
+                              : 'bg-brand-500/15 text-brand-700 dark:text-brand-300 hover:bg-brand-500/25'
                           }`}
                         >
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -387,6 +472,7 @@ export function HistoryView({
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
 
@@ -398,7 +484,7 @@ export function HistoryView({
           aria-modal="true"
           aria-labelledby="clear-history-title"
         >
-          <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111820] p-6 space-y-4 shadow-2xl">
+          <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-700 bg-card p-6 space-y-4 shadow-2xl">
             <div className="flex items-start justify-between gap-4">
               <h3 id="clear-history-title" className="font-display text-lg font-semibold text-slate-900 dark:text-white">
                 Clear all sound history?
@@ -427,7 +513,7 @@ export function HistoryView({
                 type="button"
                 disabled={clearing}
                 onClick={handleConfirmClear}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-50 cursor-pointer"
+                className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-50 cursor-pointer"
               >
                 {clearing ? 'Clearing...' : 'Delete all events'}
               </button>

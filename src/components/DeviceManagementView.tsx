@@ -83,16 +83,16 @@ export function DeviceManagementView({
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white">
+        <h1 className="font-display text-3xl font-bold text-slate-900 dark:text-white">
           Device Management
-        </h2>
+        </h1>
         <p className="text-sm text-slate-500 dark:text-slate-400">
           Hardware integration hub for Raspberry Pi wearable alerts via MQTT and GPIO adapters.
         </p>
       </div>
 
       {/* Hardware Hero Banner (honest disconnected state) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#111820] items-stretch">
+      <section className="grid grid-cols-1 lg:grid-cols-12 rounded-xl overflow-hidden border border-line bg-card items-stretch">
         <div className="lg:col-span-5 relative min-h-[220px] bg-slate-900">
           <img
             src={WEARABLE_RENDER}
@@ -110,7 +110,7 @@ export function DeviceManagementView({
         </div>
 
         <div className="lg:col-span-7 p-6 space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800/70 pb-4">
+          <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line pb-4">
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400">
                 <WifiOff className="h-4 w-4" aria-hidden="true" />
@@ -163,9 +163,9 @@ export function DeviceManagementView({
 
       {/* MQTT Config & Payload Test */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <section className="lg:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#111820] p-6 space-y-5">
+        <section className="lg:col-span-6 rounded-xl border border-line bg-card p-6 space-y-5">
           <div className="flex items-center gap-2">
-            <Cpu className="h-4.5 w-4.5 text-cyan-500" aria-hidden="true" />
+            <Cpu className="h-4.5 w-4.5 text-brand-500" aria-hidden="true" />
             <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
               MQTT & Raspberry Pi connection
             </h3>
@@ -202,14 +202,14 @@ export function DeviceManagementView({
               type="button"
               disabled={saving}
               onClick={handleSave}
-              className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50 cursor-pointer"
             >
               <Save className="h-4 w-4" aria-hidden="true" />
               {saving ? 'Saving...' : 'Save device config'}
             </button>
           </div>
 
-          <div className="pt-4 border-t border-slate-200 dark:border-slate-800/70 space-y-3">
+          <div className="pt-4 border-t border-line space-y-3">
             <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
               Queue a test MQTT alert payload
             </p>
@@ -220,7 +220,7 @@ export function DeviceManagementView({
                   setTestSound(e.target.value as Exclude<SoundCategoryId, 'unknown'>)
                 }
                 aria-label="Select test alert sound"
-                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0E1319] px-3 py-2 text-sm text-slate-900 dark:text-white"
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-card px-3 py-2 text-sm text-slate-900 dark:text-white"
               >
                 {SOUND_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -231,19 +231,19 @@ export function DeviceManagementView({
               <button
                 type="button"
                 onClick={handleDispatch}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
                 Queue alert payload
               </button>
             </div>
             {dispatchNotice && (
-              <p className="text-xs text-cyan-700 dark:text-cyan-400">{dispatchNotice}</p>
+              <p className="text-xs text-brand-700 dark:text-brand-400">{dispatchNotice}</p>
             )}
           </div>
         </section>
 
-        <section className="lg:col-span-6 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#111820] p-6 space-y-4">
+        <section className="lg:col-span-6 rounded-xl border border-line bg-card p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
               {lastPayload ? 'Last MQTT alert payload' : 'MQTT event payload schema'}
@@ -253,17 +253,17 @@ export function DeviceManagementView({
             </span>
           </div>
 
-          <pre className="rounded-lg bg-slate-950 border border-slate-800 p-4 text-xs font-mono text-cyan-300 overflow-x-auto leading-relaxed">
+          <pre className="rounded-lg bg-slate-950 border border-slate-800 p-4 text-xs font-mono text-brand-300 overflow-x-auto leading-relaxed">
             {JSON.stringify(examplePayload, null, 2)}
           </pre>
 
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
             GPIO driver and MQTT publisher modules are included in{' '}
-            <code className="font-mono text-slate-700 dark:text-slate-300">
+            <code className="break-all font-mono text-slate-700 dark:text-slate-300">
               python_service/raspberry_pi_adapter.py
             </code>{' '}
             and{' '}
-            <code className="font-mono text-slate-700 dark:text-slate-300">
+            <code className="break-all font-mono text-slate-700 dark:text-slate-300">
               python_service/mqtt_publisher.py
             </code>
             .

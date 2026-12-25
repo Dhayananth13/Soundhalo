@@ -11,7 +11,7 @@ SoundHalo acts as an additional sensory layer for deaf and hard-of-hearing indiv
 ## Architecture Overview
 
 1. **Interactive Web Application (`src/` + `server.ts`)**
-   - React + TypeScript + Vite + Tailwind CSS + Recharts + Web Audio API + WebSockets.
+   - React + TypeScript + Vite + Tailwind CSS + Web Audio API + WebSockets.
    - Express backend (`server.ts`) with real SQLite persistence (`node:sqlite` → `data/soundhalo.db`) and live `/ws/events` WebSocket broadcasting.
    - Dual-backend AI sound classification:
      - **Local Python YAMNet Service** (when `PYTHON_INFERENCE_URL` is configured and reachable).

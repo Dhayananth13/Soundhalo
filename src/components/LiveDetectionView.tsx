@@ -31,6 +31,7 @@ import {
   HapticPatternBars,
   SoundCategoryIcon,
   getPriorityMeta,
+  signalVars,
 } from '../lib/soundVisuals';
 import { formatTimestamp, triggerBrowserVibration } from '../lib/audio';
 
@@ -103,7 +104,7 @@ export function LiveDetectionView({
 
       if (analyserNode && dataArray && micActive) {
         analyserNode.getByteTimeDomainData(dataArray);
-        ctx.strokeStyle = '#22D3EE';
+        ctx.strokeStyle = '#86C06C';
         ctx.lineWidth = 2.25;
         ctx.beginPath();
 
@@ -120,7 +121,7 @@ export function LiveDetectionView({
         ctx.stroke();
       } else {
         // Gentle idle flatline wave marker (honest: not fabricating live audio)
-        ctx.strokeStyle = 'rgba(34, 211, 238, 0.35)';
+        ctx.strokeStyle = 'rgba(134, 192, 108, 0.45)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(0, height / 2);
@@ -149,9 +150,10 @@ export function LiveDetectionView({
   const modelReady = status?.inference.available ?? false;
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
+      <h1 className="font-display text-3xl font-bold">Live Detection</h1>
       {/* Main microphone & waveform workspace */}
-      <section className="rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#111820] p-6 space-y-6">
+      <section className="rounded-xl border border-line bg-card p-6 space-y-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1">
             <h2 className="font-display text-xl font-semibold text-slate-900 dark:text-white">
@@ -167,7 +169,7 @@ export function LiveDetectionView({
               <button
                 type="button"
                 onClick={onStartMic}
-                className="inline-flex items-center gap-2 rounded-lg bg-cyan-500 px-5 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-400 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Mic className="h-4 w-4" aria-hidden="true" />
                 {micPaused ? 'Resume' : 'Start Listening'}
@@ -176,7 +178,7 @@ export function LiveDetectionView({
               <button
                 type="button"
                 onClick={onPauseMic}
-                className="inline-flex items-center gap-2 rounded-lg bg-amber-500/15 border border-amber-500/40 px-4 py-2.5 text-sm font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-full bg-amber-500/15 border border-amber-500/40 px-4 py-2.5 text-sm font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Pause className="h-4 w-4" aria-hidden="true" />
                 Pause
@@ -187,7 +189,7 @@ export function LiveDetectionView({
               <button
                 type="button"
                 onClick={onStopMic}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                 Stop
@@ -198,7 +200,7 @@ export function LiveDetectionView({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isClassifying}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Upload className="h-4 w-4" aria-hidden="true" />
               Classify audio file
@@ -252,7 +254,7 @@ export function LiveDetectionView({
 
           <div className="mt-3 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
             <div
-              className="h-full bg-cyan-400 transition-[width] duration-75"
+              className="h-full bg-brand-400 transition-[width] duration-75"
               style={{ width: `${Math.min(100, Math.round(micLevel * 100))}%` }}
             />
           </div>
@@ -262,7 +264,7 @@ export function LiveDetectionView({
         <div
           className={`flex items-start gap-3 rounded-lg border px-4 py-3 text-sm ${
             modelReady
-              ? 'border-cyan-500/25 bg-cyan-500/8 text-cyan-800 dark:text-cyan-200'
+              ? 'border-brand-500/25 bg-brand-500/8 text-brand-800 dark:text-brand-200'
               : 'border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200'
           }`}
         >
@@ -292,13 +294,13 @@ export function LiveDetectionView({
       {/* Latest Detection Result Card + Demo Testing Mode side by side */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Detection Result Card */}
-        <section className="xl:col-span-7 rounded-xl border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#111820] p-6 space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800/80 pb-3">
+        <section className="xl:col-span-7 rounded-xl border border-line bg-card p-6 space-y-5">
+          <div className="flex items-center justify-between border-b border-line pb-3">
             <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
               Latest detection result
             </h3>
             {isClassifying && (
-              <span className="text-xs font-medium text-cyan-600 dark:text-cyan-400">
+              <span className="text-xs font-medium text-brand-600 dark:text-brand-400">
                 Analysing audio clip...
               </span>
             )}
@@ -310,7 +312,7 @@ export function LiveDetectionView({
                 No sound detected yet in this session
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                Start listening with an available AI model, upload a short audio recording, or trigger a clearly labeled Demo Mode event on the right.
+                Start listening with an available AI model, upload a short audio recording, or trigger a clearly labeled Demo Mode.
               </p>
             </div>
           ) : (
@@ -318,12 +320,8 @@ export function LiveDetectionView({
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <span
-                    className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl"
-                    style={{
-                      backgroundColor: `${latestEvent.ledColor}20`,
-                      color: latestEvent.ledColor,
-                      border: `1px solid ${latestEvent.ledColor}55`,
-                    }}
+                    className="signal-chip flex h-14 w-14 shrink-0 items-center justify-center rounded-xl"
+                    style={signalVars(latestEvent.ledColor)}
                   >
                     <SoundCategoryIcon category={latestEvent.category} className="h-7 w-7" />
                   </span>
@@ -339,7 +337,7 @@ export function LiveDetectionView({
                       {latestEvent.source === 'demo' && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="font-semibold text-amber-600 dark:text-amber-400">
+                          <span className="font-semibold text-amber-700 dark:text-amber-400">
                             DEMO MODE
                           </span>
                         </>
@@ -359,7 +357,7 @@ export function LiveDetectionView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-slate-800/70">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-line">
                 <div>
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     Explanation
@@ -378,7 +376,7 @@ export function LiveDetectionView({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800/70">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-line">
                 <div className="space-y-1.5">
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     Visual & model source
@@ -410,7 +408,7 @@ export function LiveDetectionView({
                           )
                         )
                       }
-                      className="inline-flex items-center gap-1 text-xs font-medium text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer whitespace-nowrap shrink-0"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 dark:text-brand-400 hover:underline cursor-pointer whitespace-nowrap shrink-0"
                     >
                       <Vibrate className="h-3.5 w-3.5" aria-hidden="true" />
                       Preview
@@ -424,7 +422,7 @@ export function LiveDetectionView({
               </div>
 
               {/* Acoustic context & measured latency */}
-              <div className="grid grid-cols-3 gap-4 pt-3 border-t border-slate-200 dark:border-slate-800/70">
+              <div className="grid grid-cols-2 gap-4 pt-3 sm:grid-cols-3 border-t border-line">
                 <div>
                   <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                     Loudness
@@ -463,7 +461,7 @@ export function LiveDetectionView({
               </div>
 
               {/* Human-in-the-loop feedback */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 dark:border-slate-800/70">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-line">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-medium text-slate-500 dark:text-slate-400 mr-1">
                     Was this accurate?
@@ -471,7 +469,7 @@ export function LiveDetectionView({
                   <button
                     type="button"
                     onClick={() => onFeedback(latestEvent.id, 'confirmed')}
-                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                       latestEvent.userFeedback === 'confirmed'
                         ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                         : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -483,7 +481,7 @@ export function LiveDetectionView({
                   <button
                     type="button"
                     onClick={() => onFeedback(latestEvent.id, 'false_alarm')}
-                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                       latestEvent.userFeedback === 'false_alarm'
                         ? 'border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300'
                         : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -499,7 +497,7 @@ export function LiveDetectionView({
                     aria-label="Relabel detected sound"
                     value={relabelTarget}
                     onChange={(e) => setRelabelTarget(e.target.value)}
-                    className="rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-[#0E1319] px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200"
+                    className="rounded-md border border-slate-300 dark:border-slate-700 bg-card px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200"
                   >
                     {SOUND_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -516,7 +514,7 @@ export function LiveDetectionView({
                         relabelTarget as SoundCategoryId
                       )
                     }
-                    className={`rounded-md border px-2.5 py-1.5 text-xs font-medium cursor-pointer whitespace-nowrap ${
+                    className={`rounded-full border px-2.5 py-1.5 text-xs font-medium cursor-pointer whitespace-nowrap ${
                       latestEvent.userFeedback === 'relabelled'
                         ? 'border-violet-500/50 bg-violet-500/15 text-violet-700 dark:text-violet-300'
                         : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -539,12 +537,12 @@ export function LiveDetectionView({
         {/* Clearly labeled DEMO MODE Testing Panel */}
         <section
           aria-label="Demonstration mode simulator"
-          className="xl:col-span-5 rounded-xl border border-amber-500/30 bg-white dark:bg-[#111820] p-6 space-y-5"
+          className="xl:col-span-5 rounded-xl border border-amber-500/30 bg-card p-6 space-y-5"
         >
-          <div className="space-y-1 border-b border-slate-200 dark:border-slate-800/80 pb-3">
-            <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
+          <div className="space-y-1 border-b border-line pb-3">
+            <div className="flex items-center gap-2 text-amber-700 dark:text-amber-400">
               <FlaskConical className="h-4.5 w-4.5" aria-hidden="true" />
-              <span className="text-xs font-bold tracking-wide">DEMO MODE · SIMULATED EVENTS</span>
+              <span className="text-sm font-semibold">Demo mode, simulated events</span>
             </div>
             <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
               Test alert pipeline without audio hardware
@@ -564,12 +562,12 @@ export function LiveDetectionView({
                   type="button"
                   disabled={demoBusy !== null}
                   onClick={() => handleDemoClick(cat)}
-                  className="w-full flex items-center justify-between gap-3 rounded-lg border border-slate-200 dark:border-slate-800 px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer disabled:opacity-60"
+                  className="w-full flex items-center justify-between gap-3 rounded-lg border border-line px-4 py-3 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors cursor-pointer disabled:opacity-60"
                 >
                   <span className="flex items-center gap-3 min-w-0">
                     <span
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-                      style={{ backgroundColor: `${color}20`, color }}
+                      className="signal-chip flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+                      style={signalVars(color)}
                     >
                       <SoundCategoryIcon category={cat} className="h-4.5 w-4.5" />
                     </span>
@@ -582,7 +580,7 @@ export function LiveDetectionView({
                       </span>
                     </span>
                   </span>
-                  <span className="text-xs font-medium text-cyan-700 dark:text-cyan-400 shrink-0 whitespace-nowrap">
+                  <span className="text-xs font-medium text-brand-700 dark:text-brand-400 shrink-0 whitespace-nowrap">
                     {demoBusy === cat ? 'Triggering...' : 'Trigger'}
                   </span>
                 </button>

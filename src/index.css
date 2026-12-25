@@ -2,9 +2,72 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "DM Sans", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "Red Hat Display", system-ui, sans-serif;
+  --font-sans: "Red Hat Text", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+
+  --radius-md: 0.75rem;
+  --radius-lg: 0.95rem;
+  --radius-xl: 1.5rem;
+
+  /* Slightly larger small text: alerts must be readable at a glance */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.45;
+
+  --color-brand-50: #f0f7ec;
+  --color-brand-200: #cbe5bd;
+  --color-brand-300: #aed89a;
+  --color-brand-400: #86c06c;
+  --color-brand-500: #47802f;
+  --color-brand-600: #3c6d28;
+  --color-brand-700: #34601f;
+  --color-brand-800: #294c19;
+  --color-slate-50: #f6f7f4;
+  --color-slate-100: #eaede7;
+  --color-slate-200: #dcdfd8;
+  --color-slate-300: #bcc2ba;
+  --color-slate-400: #9aa39b;
+  --color-slate-500: #616a63;
+  --color-slate-600: #4d5650;
+  --color-slate-700: #3a433d;
+  --color-slate-800: #272e2a;
+  --color-slate-900: #1a1f1c;
+  --color-slate-950: #0f1210;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-line: var(--line);
+}
+
+:root {
+  --page: #f0f1ed;
+  --card: #fbfcf9;
+  --line: #dcdfd8;
+  --sheen: transparent;
+  --contour: rgba(26, 31, 28, 0.05);
+}
+
+.dark {
+  --page: #111412;
+  --card: #1c211e;
+  --line: #303833;
+  --sheen: rgba(255, 255, 255, 0.055);
+  --contour: rgba(255, 255, 255, 0.03);
+  color-scheme: dark;
+}
+
+/* Quiet sound-ripple contours behind the whole app */
+.app-ground {
+  background:
+    repeating-radial-gradient(circle at 88% -10%, transparent 0 46px, var(--contour) 46px 47.5px) fixed,
+    var(--page);
+}
+
+/* Smoked-glass surface: a soft light catches the top-left edge */
+.bg-card:is(section, article, .glass) {
+  background-image: linear-gradient(150deg, var(--sheen), transparent 42%);
 }
 
 @layer base {
@@ -16,15 +79,40 @@
 
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
+    letter-spacing: -0.012em;
   }
 
   body {
-    @apply bg-[#F4F6F9] text-slate-900 dark:bg-[#0B0F14] dark:text-slate-100 transition-colors duration-200;
+    @apply bg-page text-slate-900 dark:text-slate-100;
   }
 
   :focus-visible {
-    outline: 2px solid #22d3ee;
+    outline: 3px solid var(--color-brand-500);
     outline-offset: 2px;
+  }
+
+  .dark :focus-visible,
+  .on-signal :focus-visible {
+    outline-color: #ffffff;
+  }
+
+  /* Comfortable touch targets on phones and tablets */
+  @media (pointer: coarse) {
+    button:not(.dense),
+    select,
+    input:not([type="checkbox"], [type="range"]) {
+      min-height: 44px;
+    }
+
+    input[type="range"] {
+      height: 32px;
+    }
+
+    /* Stops iOS zooming the page when a field is focused */
+    select,
+    input:not([type="checkbox"], [type="range"]) {
+      font-size: 16px;
+    }
   }
 }
 
@@ -32,27 +120,88 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Restrained accessibility-focused visual alert pulses (compositor-only) */
+/* Every on/off control shares one switch */
+.switch,
+input[type="checkbox"] {
+  appearance: none;
+  flex-shrink: 0;
+  position: relative;
+  display: inline-block;
+  width: 3rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--color-slate-400);
+  cursor: pointer;
+  transition: background-color 0.18s;
+}
+
+.dark .switch,
+.dark input[type="checkbox"] {
+  background: #59625c;
+}
+
+.switch::after,
+input[type="checkbox"]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background:
+    linear-gradient(#616a63, #616a63) center / 2px 8px no-repeat,
+    #ffffff;
+  transition: transform 0.18s;
+}
+
+:is(.switch[data-on="true"], input[type="checkbox"]:checked),
+.dark :is(.switch[data-on="true"], input[type="checkbox"]:checked) {
+  background: #5a9a3f;
+}
+
+:is(.switch[data-on="true"], input[type="checkbox"]:checked)::after {
+  transform: translateX(1.25rem);
+}
+
+input[type="range"] {
+  accent-color: #5a9a3f;
+}
+
+/* Sound colour chip: deep tone on light surfaces, bright tone on dark ones */
+.signal-chip {
+  color: var(--signal);
+  background-color: color-mix(in srgb, var(--signal) 12%, transparent);
+}
+
+.dark .signal-chip {
+  color: var(--signal-bright);
+  background-color: color-mix(in srgb, var(--signal-bright) 18%, transparent);
+}
+
+/* Alert motion (compositor-only) */
 @keyframes halo-pulse-slow {
-  0%, 100% {
-    opacity: 0.45;
-    transform: scale(0.96);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
+  0%, 100% { opacity: 0.45; transform: scale(0.96); }
+  50% { opacity: 1; transform: scale(1.04); }
 }
 
 @keyframes halo-flash-urgent {
-  0%, 100% {
-    opacity: 0.3;
-    transform: scale(0.98);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.05);
-  }
+  0%, 100% { opacity: 0.3; transform: scale(0.98); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+@keyframes slide-hint {
+  0%, 100% { opacity: 0.35; }
+  40% { opacity: 1; }
+}
+
+.slide-hint {
+  animation: slide-hint 1.5s ease-in-out infinite;
+}
+
+@keyframes haptic-beat {
+  0%, 100% { transform: scaleY(1); }
+  40% { transform: scaleY(1.45); }
 }
 
 .animate-halo-slow {
@@ -63,30 +212,24 @@
   animation: halo-flash-urgent 0.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
+.haptic-beat {
+  animation: haptic-beat 0.3s ease-in-out 1 both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .switch,
+  .switch::after,
+  input[type="checkbox"],
+  input[type="checkbox"]::after {
+    transition: none;
+  }
+
   .animate-halo-slow,
-  .animate-halo-urgent {
+  .animate-halo-urgent,
+  .slide-hint,
+  .haptic-beat {
     animation: none;
     opacity: 1;
     transform: none;
   }
-}
-
-/* Subtle custom scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.25);
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.42);
 }
