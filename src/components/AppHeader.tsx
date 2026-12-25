@@ -73,7 +73,7 @@ export function AppHeader({
   onNavigate,
 }: AppHeaderProps) {
   return (
-    <header className="sticky top-0 z-20 border-b border-line bg-card">
+    <header className="sticky top-0 z-20 border-b border-line bg-page/90 backdrop-blur-md">
       <div className="mx-auto flex h-16 w-full max-w-[1360px] items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-8">
         <button
           type="button"
@@ -86,7 +86,7 @@ export function AppHeader({
 
         <nav
           aria-label="Main navigation"
-          className="hidden h-full min-w-0 flex-1 items-stretch justify-center lg:flex"
+          className="hidden min-w-0 flex-1 items-center justify-center lg:flex"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = active === item.id;
@@ -97,9 +97,9 @@ export function AppHeader({
                 title={item.label}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => onNavigate(item.id)}
-                className={`flex cursor-pointer items-center gap-1.5 whitespace-nowrap border-b-[3px] px-2.5 pt-[3px] text-sm font-medium transition-colors xl:px-3.5 ${
+                className={`flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-2 text-sm font-medium transition-colors xl:px-4 ${
                   isActive
-                    ? 'border-brand-500 text-slate-900 dark:border-brand-400 dark:text-white'
+                    ? 'border-line bg-slate-800 text-white dark:border-slate-400/40 dark:bg-slate-800'
                     : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
                 }`}
               >
@@ -123,7 +123,7 @@ export function AppHeader({
                   ? 'bg-amber-500'
                   : micActive
                     ? 'bg-emerald-600 dark:bg-emerald-400'
-                    : 'border-2 border-slate-400'
+                    : 'border-2 border-slate-500 dark:border-slate-400'
               }`}
             />
             {!wsConnected ? 'Connecting' : micActive ? 'Listening' : 'Mic off'}
@@ -135,7 +135,7 @@ export function AppHeader({
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-line bg-card text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
@@ -188,9 +188,9 @@ export function MobileTabBar({
   };
 
   const tabClass = (isActive: boolean) =>
-    `relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-1 text-xs font-medium ${
+    `relative flex min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-full text-xs font-medium ${
       isActive
-        ? 'text-brand-600 dark:text-brand-300'
+        ? 'bg-slate-800 text-white dark:bg-slate-700'
         : 'text-slate-600 dark:text-slate-300'
     }`;
 
@@ -205,7 +205,7 @@ export function MobileTabBar({
           />
           <div
             id="more-menu"
-            className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 rounded-t-2xl border-t border-line bg-card px-4 py-3"
+            className="glass fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-3xl border border-line bg-card p-2.5"
           >
             {MOBILE_MORE.map((item, idx) => {
               const Icon = item.icon;
@@ -233,7 +233,7 @@ export function MobileTabBar({
 
       <nav
         aria-label="Main navigation"
-        className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(4rem+env(safe-area-inset-bottom))] border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
+        className="glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex h-18 max-w-md gap-1 rounded-full border border-line bg-card p-1.5 shadow-[0_12px_32px_rgba(0,0,0,0.35)]"
       >
         {MOBILE_PRIMARY.map((item) => {
           const Icon = item.icon;

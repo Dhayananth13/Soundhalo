@@ -105,7 +105,7 @@ export function HistoryView({
             type="button"
             onClick={handleExportCsv}
             disabled={filtered.length === 0}
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Download className="h-4 w-4" aria-hidden="true" />
             Export CSV
@@ -115,7 +115,7 @@ export function HistoryView({
             type="button"
             onClick={() => setConfirmOpen(true)}
             disabled={events.length === 0}
-            className="inline-flex items-center gap-2 rounded-lg border border-red-500/30 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-full border border-red-500/30 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Trash2 className="h-4 w-4" aria-hidden="true" />
             Clear history
@@ -246,7 +246,7 @@ export function HistoryView({
                       type="button"
                       aria-pressed={ev.userFeedback === 'confirmed'}
                       onClick={() => onFeedback(ev.id, 'confirmed')}
-                      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border ${feedbackClass('confirmed')}`}
+                      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border ${feedbackClass('confirmed')}`}
                     >
                       <ThumbsUp className="h-4 w-4" aria-hidden="true" />
                       Correct
@@ -255,7 +255,7 @@ export function HistoryView({
                       type="button"
                       aria-pressed={ev.userFeedback === 'false_alarm'}
                       onClick={() => onFeedback(ev.id, 'false_alarm')}
-                      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border ${feedbackClass('false_alarm')}`}
+                      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border ${feedbackClass('false_alarm')}`}
                     >
                       <ThumbsDown className="h-4 w-4" aria-hidden="true" />
                       False alarm
@@ -279,7 +279,7 @@ export function HistoryView({
                     <button
                       type="button"
                       onClick={() => onAcknowledge(ev.id, !ev.acknowledged)}
-                      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg ${
+                      className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full ${
                         ev.acknowledged
                           ? 'border border-slate-300 dark:border-slate-700'
                           : 'bg-brand-500 text-white'
@@ -456,7 +456,7 @@ export function HistoryView({
                         <button
                           type="button"
                           onClick={() => onAcknowledge(ev.id, !ev.acknowledged)}
-                          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
+                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors ${
                             ev.acknowledged
                               ? 'text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800'
                               : 'bg-brand-500/15 text-brand-700 dark:text-brand-300 hover:bg-brand-500/25'
@@ -513,7 +513,7 @@ export function HistoryView({
                 type="button"
                 disabled={clearing}
                 onClick={handleConfirmClear}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-50 cursor-pointer"
+                className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-500 disabled:opacity-50 cursor-pointer"
               >
                 {clearing ? 'Clearing...' : 'Delete all events'}
               </button>

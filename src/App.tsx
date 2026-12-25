@@ -619,7 +619,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen bg-page text-slate-900 dark:text-slate-100 ${
+      className={`app-ground min-h-screen text-slate-900 dark:text-slate-100 ${
         settings.highContrast ? 'contrast-125' : ''
       }`}
     >
@@ -635,7 +635,7 @@ export default function App() {
         onNavigate={handleNavigate}
       />
 
-        <main className="mx-auto w-full max-w-[1360px] space-y-6 px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-10 lg:pt-7">
+        <main className="mx-auto w-full max-w-[1360px] space-y-6 px-4 pb-32 pt-5 sm:px-6 lg:px-8 lg:pb-10 lg:pt-7">
           {loadError && (
             <div
               role="alert"

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  Check,
   Maximize2,
   Minimize2,
   ThumbsDown,
@@ -25,6 +24,8 @@ import {
   getPriorityMeta,
   getSignalTone,
 } from '../lib/soundVisuals';
+import { SlideToAcknowledge } from './SlideToAcknowledge';
+import { HaloDial } from './HaloDial';
 import { formatRelativeTime, triggerBrowserVibration } from '../lib/audio';
 
 interface GlanceModeViewProps {
@@ -63,7 +64,7 @@ export function GlanceModeView({
   const needsAttention = Boolean(shown && !shown.acknowledged);
   const tone = shown ? getSignalTone(shown.ledColor) : '#45526A';
   const outlineButton =
-    'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border px-4 text-base font-medium';
+    'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border px-4 text-base font-medium';
   const feedbackClass = (value: UserFeedbackType) =>
     shown?.userFeedback === value ? 'border-white bg-white/25' : 'border-white/50 hover:bg-white/15';
 
@@ -84,7 +85,7 @@ export function GlanceModeView({
       className={`on-signal flex flex-col justify-between gap-8 p-5 text-white transition-colors duration-300 motion-reduce:transition-none sm:p-8 ${
         standalone ? 'min-h-dvh w-full' : 'min-h-[72vh] rounded-xl'
       }`}
-      style={{ backgroundColor: needsAttention ? tone : '#101B33' }}
+      style={{ backgroundColor: needsAttention ? tone : '#151917' }}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm font-medium">
         <p>
@@ -95,7 +96,7 @@ export function GlanceModeView({
           <button
             type="button"
             onClick={onToggleStandalone}
-            className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-white/50 px-3.5 hover:bg-white/15"
+            className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-white/50 px-3.5 hover:bg-white/15"
           >
             {standalone ? (
               <Minimize2 className="h-4 w-4" aria-hidden="true" />
@@ -118,31 +119,30 @@ export function GlanceModeView({
 
       {!shown ? (
         <div className="max-w-xl">
-          <h1 className="text-[clamp(3.5rem,14vw,9rem)] font-bold leading-[0.95] tracking-[-0.035em]">
+          <h1 className="text-[clamp(3.5rem,14vw,9rem)] font-semibold leading-[0.95] tracking-[-0.035em]">
             All quiet
           </h1>
           <p className="mt-4 text-xl">New alerts appear here automatically.</p>
         </div>
       ) : (
-        <div role={isCritical ? 'alert' : 'status'} className="flex flex-col gap-6">
-          <span
-            className="relative flex h-28 w-28 items-center justify-center rounded-full sm:h-36 sm:w-36"
-            style={{ backgroundColor: needsAttention ? 'rgba(0,0,0,0.16)' : tone }}
+        <div role={isCritical ? 'alert' : 'status'} className="flex flex-col items-start gap-5 sm:gap-6">
+          <HaloDial
+            color={needsAttention ? '#FFFFFF' : shown.ledColor}
+            value={shown.confidence}
+            pulse={
+              !needsAttention ? 'none' : !animateFlash ? 'steady' : isCritical ? 'urgent' : 'slow'
+            }
+            className="w-36 sm:w-64"
           >
-            {needsAttention && (
-              <span
-                aria-hidden="true"
-                className={`absolute inset-0 rounded-full border-[6px] border-white/80 ${
-                  animateFlash ? (isCritical ? 'animate-halo-urgent' : 'animate-halo-slow') : ''
-                }`}
-              />
-            )}
-            <SoundCategoryIcon category={shown.category} className="h-14 w-14 sm:h-18 sm:w-18" />
-          </span>
-          <h1 className="text-[clamp(3.25rem,13vw,9rem)] font-bold leading-[0.92] tracking-[-0.035em]">
+            <SoundCategoryIcon category={shown.category} className="h-[62%] w-[62%]" />
+          </HaloDial>
+          <h1 className="text-[clamp(3rem,11vw,7.5rem)] font-semibold leading-[0.92] tracking-[-0.035em]">
             {getCategoryLabel(shown.category)}
           </h1>
           <p className="max-w-3xl text-xl leading-snug sm:text-2xl">{shown.recommendedAction}</p>
+          {!shown.acknowledged && (
+            <SlideToAcknowledge tone={tone} onConfirm={() => onAcknowledge(shown.id)} />
+          )}
           <div className="w-64 max-w-full">
             <HapticPatternBars pattern={shown.hapticPattern} color="#FFFFFF" playKey={playKey} />
             <p className="mt-2 text-base">{shown.hapticLabel}</p>
@@ -157,16 +157,6 @@ export function GlanceModeView({
 
       {shown && (
         <div className="flex flex-wrap items-center gap-2.5">
-          {!shown.acknowledged && (
-            <button
-              type="button"
-              onClick={() => onAcknowledge(shown.id)}
-              className="inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-white px-8 text-lg font-semibold text-slate-900 hover:bg-slate-100 sm:w-auto"
-            >
-              <Check className="h-5 w-5" aria-hidden="true" />
-              Acknowledge
-            </button>
-          )}
           <button
             type="button"
             onClick={() => {

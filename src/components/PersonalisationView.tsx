@@ -76,7 +76,7 @@ export function PersonalisationView({
             type="button"
             disabled={saving}
             onClick={handleSave}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             {saving ? 'Saving...' : 'Save preferences'}
@@ -265,7 +265,7 @@ export function PersonalisationView({
                 quietHours: { ...draft.quietHours, enabled: e.target.checked },
               })
             }
-            className="h-5 w-5 accent-brand-500 rounded cursor-pointer mt-1"
+            className=" mt-1"
           />
         </div>
 
@@ -355,7 +355,7 @@ export function PersonalisationView({
                   }
                   setDraft({ ...draft, [item.key]: checked });
                 }}
-                className="h-4.5 w-4.5 accent-brand-500 rounded cursor-pointer shrink-0"
+                className=" shrink-0"
               />
             </label>
           ))}
@@ -392,7 +392,7 @@ export function PersonalisationView({
                 getHapticVibrationArray('two_short', draft.hapticIntensity)
               )
             }
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             <Vibrate className="h-4 w-4" aria-hidden="true" />
             Test browser vibration
@@ -400,14 +400,14 @@ export function PersonalisationView({
           <button
             type="button"
             onClick={() => onTestAlert('doorbell')}
-            className="rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+            className="rounded-full border border-slate-300 dark:border-slate-700 px-4 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
           >
             Test doorbell alert (Demo)
           </button>
           <button
             type="button"
             onClick={() => onTestAlert('fire_alarm')}
-            className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-700 dark:text-red-300 hover:bg-red-500/20 cursor-pointer"
+            className="rounded-full border border-red-500/40 bg-red-500/10 px-4 py-2 text-xs font-semibold text-red-700 dark:text-red-300 hover:bg-red-500/20 cursor-pointer"
           >
             Test fire alarm alert (Demo)
           </button>

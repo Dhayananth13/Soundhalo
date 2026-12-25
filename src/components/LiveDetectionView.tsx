@@ -104,7 +104,7 @@ export function LiveDetectionView({
 
       if (analyserNode && dataArray && micActive) {
         analyserNode.getByteTimeDomainData(dataArray);
-        ctx.strokeStyle = '#82A9FF';
+        ctx.strokeStyle = '#86C06C';
         ctx.lineWidth = 2.25;
         ctx.beginPath();
 
@@ -121,7 +121,7 @@ export function LiveDetectionView({
         ctx.stroke();
       } else {
         // Gentle idle flatline wave marker (honest: not fabricating live audio)
-        ctx.strokeStyle = 'rgba(130, 169, 255, 0.45)';
+        ctx.strokeStyle = 'rgba(134, 192, 108, 0.45)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(0, height / 2);
@@ -169,7 +169,7 @@ export function LiveDetectionView({
               <button
                 type="button"
                 onClick={onStartMic}
-                className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Mic className="h-4 w-4" aria-hidden="true" />
                 {micPaused ? 'Resume' : 'Start Listening'}
@@ -178,7 +178,7 @@ export function LiveDetectionView({
               <button
                 type="button"
                 onClick={onPauseMic}
-                className="inline-flex items-center gap-2 rounded-lg bg-amber-500/15 border border-amber-500/40 px-4 py-2.5 text-sm font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-full bg-amber-500/15 border border-amber-500/40 px-4 py-2.5 text-sm font-semibold text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Pause className="h-4 w-4" aria-hidden="true" />
                 Pause
@@ -189,7 +189,7 @@ export function LiveDetectionView({
               <button
                 type="button"
                 onClick={onStopMic}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
                 Stop
@@ -200,7 +200,7 @@ export function LiveDetectionView({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isClassifying}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-50 transition-colors cursor-pointer whitespace-nowrap"
             >
               <Upload className="h-4 w-4" aria-hidden="true" />
               Classify audio file
@@ -469,7 +469,7 @@ export function LiveDetectionView({
                   <button
                     type="button"
                     onClick={() => onFeedback(latestEvent.id, 'confirmed')}
-                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                       latestEvent.userFeedback === 'confirmed'
                         ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
                         : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -481,7 +481,7 @@ export function LiveDetectionView({
                   <button
                     type="button"
                     onClick={() => onFeedback(latestEvent.id, 'false_alarm')}
-                    className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
                       latestEvent.userFeedback === 'false_alarm'
                         ? 'border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-300'
                         : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
@@ -514,7 +514,7 @@ export function LiveDetectionView({
                         relabelTarget as SoundCategoryId
                       )
                     }
-                    className={`rounded-md border px-2.5 py-1.5 text-xs font-medium cursor-pointer whitespace-nowrap ${
+                    className={`rounded-full border px-2.5 py-1.5 text-xs font-medium cursor-pointer whitespace-nowrap ${
                       latestEvent.userFeedback === 'relabelled'
                         ? 'border-violet-500/50 bg-violet-500/15 text-violet-700 dark:text-violet-300'
                         : 'border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'

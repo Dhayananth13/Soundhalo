@@ -62,7 +62,7 @@ export function ActiveAlertBanner({ event, settings, onAcknowledge }: ActiveAler
               getHapticVibrationArray(event.hapticPattern, settings.hapticIntensity)
             );
           }}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/60 px-4 text-sm font-medium hover:bg-white/15"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-white/60 px-4 text-sm font-medium hover:bg-white/15"
         >
           <Vibrate className="h-4 w-4" aria-hidden="true" />
           Replay
@@ -70,7 +70,7 @@ export function ActiveAlertBanner({ event, settings, onAcknowledge }: ActiveAler
         <button
           type="button"
           onClick={() => onAcknowledge(event.id)}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-white px-5 text-sm font-semibold text-slate-900 hover:bg-slate-100"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-slate-900 hover:bg-slate-100"
         >
           <Check className="h-4 w-4" aria-hidden="true" />
           Acknowledge

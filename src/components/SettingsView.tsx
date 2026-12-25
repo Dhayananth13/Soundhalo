@@ -54,7 +54,7 @@ export function SettingsView({
             type="button"
             disabled={saving}
             onClick={handleSave}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             {saving ? 'Saving...' : 'Save settings'}
@@ -150,7 +150,7 @@ export function SettingsView({
             onChange={(e) =>
               setDraft({ ...draft, localProcessingOnly: e.target.checked })
             }
-            className="h-4.5 w-4.5 accent-brand-500 rounded cursor-pointer mt-1 shrink-0"
+            className=" mt-1 shrink-0"
           />
         </label>
 

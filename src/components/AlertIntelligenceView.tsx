@@ -21,6 +21,7 @@ import {
   getPriorityMeta,
   signalVars,
 } from '../lib/soundVisuals';
+import { HaloDial } from './HaloDial';
 import { triggerBrowserVibration } from '../lib/audio';
 
 interface AlertIntelligenceViewProps {
@@ -167,7 +168,7 @@ export function AlertIntelligenceView({
             type="button"
             onClick={handleSave}
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50 cursor-pointer whitespace-nowrap"
           >
             <Save className="h-4 w-4" aria-hidden="true" />
             {saving ? 'Saving...' : 'Save rules'}
@@ -186,12 +187,12 @@ export function AlertIntelligenceView({
               Choose distinct vibration patterns per sound or a calm single nudge. Critical fire alarms always use urgent repeating pulses.
             </p>
           </div>
-          <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-900 p-1 shrink-0">
+          <div className="inline-flex rounded-full bg-slate-100 dark:bg-slate-900 p-1 shrink-0">
             <button
               type="button"
               aria-pressed={settings.hapticMode === 'tacton'}
               onClick={() => handleHapticModeChange('tacton')}
-              className={`rounded-md px-3.5 py-2 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+              className={`rounded-full px-3.5 py-2 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                 settings.hapticMode === 'tacton'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -203,7 +204,7 @@ export function AlertIntelligenceView({
               type="button"
               aria-pressed={settings.hapticMode === 'simple'}
               onClick={() => handleHapticModeChange('simple')}
-              className={`rounded-md px-3.5 py-2 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
+              className={`rounded-full px-3.5 py-2 text-xs font-semibold cursor-pointer transition-colors whitespace-nowrap ${
                 settings.hapticMode === 'simple'
                   ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -220,30 +221,14 @@ export function AlertIntelligenceView({
         <section className="rounded-xl border border-line bg-card p-6">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-              <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-0 rounded-full transition-all duration-300 ${
-                    simActive
-                      ? activeSimConfig.priority === 'critical'
-                        ? 'animate-halo-urgent'
-                        : 'animate-halo-slow'
-                      : ''
-                  }`}
-                  style={{
-                    border: `4px solid ${activeSimConfig.ledColor}`,
-                    backgroundColor: simActive
-                      ? `${activeSimConfig.ledColor}30`
-                      : `${activeSimConfig.ledColor}12`,
-                    boxShadow: simActive
-                      ? `0 0 28px ${activeSimConfig.ledColor}70`
-                      : 'none',
-                  }}
-                />
-                <span style={{ color: activeSimConfig.ledColor }}>
-                  <SoundCategoryIcon category={activeSimConfig.category} className="h-8 w-8" />
-                </span>
-              </div>
+              <HaloDial
+                color={activeSimConfig.ledColor}
+                value={activeSimConfig.minConfidence}
+                pulse={!simActive ? 'none' : activeSimConfig.priority === 'critical' ? 'urgent' : 'slow'}
+                className="w-40"
+              >
+                <SoundCategoryIcon category={activeSimConfig.category} className="h-10 w-10" />
+              </HaloDial>
 
               <div className="space-y-1.5">
                 <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -269,13 +254,13 @@ export function AlertIntelligenceView({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex flex-wrap gap-1.5 p-1 rounded-lg bg-slate-100 dark:bg-slate-900">
+              <div className="flex flex-wrap gap-1.5 p-1 rounded-3xl bg-slate-100 dark:bg-slate-900">
                 {draft.map((cfg) => (
                   <button
                     key={cfg.category}
                     type="button"
                     onClick={() => setSimCategory(cfg.category)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
                       simCategory === cfg.category
                         ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm'
                         : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -288,7 +273,7 @@ export function AlertIntelligenceView({
               <button
                 type="button"
                 onClick={() => runPreview(activeSimConfig)}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
               >
                 <Vibrate className="h-4 w-4" aria-hidden="true" />
                 Preview pattern
@@ -348,7 +333,7 @@ export function AlertIntelligenceView({
                     onChange={(e) =>
                       updateItem(cfg.category, { enabled: e.target.checked })
                     }
-                    className="h-4.5 w-4.5 accent-brand-500 rounded cursor-pointer"
+                    className=""
                   />
                 </label>
               </div>
@@ -466,7 +451,7 @@ export function AlertIntelligenceView({
                 <button
                   type="button"
                   onClick={() => onTestAlert(cfg.category)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-3.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 dark:border-slate-700 px-3.5 py-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer whitespace-nowrap"
                 >
                   <Play className="h-3.5 w-3.5" aria-hidden="true" />
                   Send test alert (Demo)
@@ -575,7 +560,7 @@ export function AlertIntelligenceView({
                   <button
                     type="button"
                     onClick={() => playQuizPattern(targetCfg)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 dark:border-slate-700 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
                   >
                     <Vibrate className="h-3.5 w-3.5" aria-hidden="true" />
                     Play mystery pulse
@@ -583,7 +568,7 @@ export function AlertIntelligenceView({
                   <button
                     type="button"
                     onClick={startNextQuizRound}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-brand-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-600 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-brand-500 px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-600 cursor-pointer"
                   >
                     <Shuffle className="h-3.5 w-3.5" aria-hidden="true" />
                     Next mystery pattern
@@ -618,7 +603,7 @@ export function AlertIntelligenceView({
                         type="button"
                         disabled={quizGuess !== null}
                         onClick={() => submitQuizGuess(cfg.category)}
-                        className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${cls}`}
+                        className={`rounded-full border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer disabled:cursor-default whitespace-nowrap ${cls}`}
                       >
                         {cfg.label}
                       </button>

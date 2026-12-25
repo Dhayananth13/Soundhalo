@@ -164,7 +164,7 @@ export const DEFAULT_ALERT_CONFIGS: AlertConfig[] = [
 ];
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'light',
+  theme: 'dark',
   userName: 'Maya Chen',
   activeProfile: 'home',
   hapticMode: 'tacton',

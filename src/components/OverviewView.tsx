@@ -1,14 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
-import { Mic, Pause, Square } from 'lucide-react';
+import { Mic, MicOff, Pause, Square } from 'lucide-react';
 import { ENVIRONMENT_PROFILES, getCategoryLabel } from '../shared/alertEngine';
 import type {
   AlertConfig,
@@ -43,6 +34,7 @@ interface OverviewViewProps {
 }
 
 const HOUR_MS = 3600 * 1000;
+const TIMELINE_HOURS = 8;
 
 export function OverviewView({
   events,
@@ -80,28 +72,15 @@ export function OverviewView({
   }, [events]);
   const criticalToday = todayEvents.filter((e) => e.priority === 'critical').length;
 
-  const timeline = useMemo(() => {
-    const thisHour = Math.floor(Date.now() / HOUR_MS);
-    const buckets = Array.from({ length: 8 }, (_, i) => {
-      const hour = thisHour - 7 + i;
-      return {
-        hour,
-        label: new Date(hour * HOUR_MS).toLocaleTimeString([], {
-          hour: 'numeric',
-          minute: '2-digit',
-        }),
-        critical: 0,
-        other: 0,
-      };
-    });
-    for (const ev of events) {
-      const bucket = buckets[Math.floor(Date.parse(ev.timestamp) / HOUR_MS) - buckets[0].hour];
-      if (!bucket) continue;
-      if (ev.priority === 'critical') bucket.critical += 1;
-      else bucket.other += 1;
-    }
-    return buckets;
-  }, [events]);
+  const now = Date.now();
+  const timelineEvents = events.filter((e) => {
+    const age = now - Date.parse(e.timestamp);
+    return age >= 0 && age <= TIMELINE_HOURS * HOUR_MS;
+  });
+  const timelineLabels = [8, 6, 4, 2].map((h) => ({
+    left: `${((TIMELINE_HOURS - h) / TIMELINE_HOURS) * 100}%`,
+    text: new Date(now - h * HOUR_MS).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+  }));
 
   const select = (id: string) => {
     setSelectedId(id);
@@ -125,315 +104,311 @@ export function OverviewView({
   const profileNote = ENVIRONMENT_PROFILES.find((p) => p.id === settings.activeProfile)?.shortNote;
   const listeningLabel = micActive ? 'Listening' : micPaused ? 'Paused' : 'Not listening';
 
+  const firstName = settings.userName.trim().split(/\s+/)[0];
+
   return (
     <div className="space-y-5">
-      <h1 className="sr-only">Overview</h1>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h1 className="text-3xl font-semibold">
+            {firstName ? `${firstName}’s surroundings` : 'Your surroundings'}
+          </h1>
+          <p className="mt-1 text-slate-600 max-sm:sr-only dark:text-slate-300">{profileNote}</p>
+        </div>
+        <div
+          role="group"
+          aria-label="Environment profile"
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0 [scrollbar-width:none]"
+        >
+          {ENVIRONMENT_PROFILES.map((profile) => {
+            const isActive = settings.activeProfile === profile.id;
+            return (
+              <button
+                key={profile.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => onApplyProfile(profile.id)}
+                className={`min-h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors sm:px-5 ${
+                  isActive
+                    ? 'border-slate-700 bg-slate-800 text-white dark:border-slate-400/50 dark:bg-slate-700'
+                    : 'border-line bg-card hover:border-slate-400'
+                }`}
+              >
+                {profile.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-      <SignalPanel
-        event={shown}
-        settings={settings}
-        onAcknowledge={onAcknowledge}
-        onFeedback={onFeedback}
-      />
-
-      {/* Listening control and environment profile */}
-      <section
-        aria-label="Listening"
-        className="flex flex-col gap-5 rounded-xl border border-line bg-card p-5 lg:flex-row lg:items-center lg:justify-between"
-      >
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-          {micActive ? (
-            <button
-              type="button"
-              onClick={onPauseMic}
-              className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-lg bg-slate-900 px-5 text-base font-semibold text-white hover:bg-slate-700 dark:bg-white dark:text-slate-900 dark:hover:bg-slate-200"
-            >
-              <Pause className="h-4.5 w-4.5" aria-hidden="true" />
-              Pause
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onStartMic}
-              className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-lg bg-brand-500 px-5 text-base font-semibold text-white hover:bg-brand-600"
-            >
-              <Mic className="h-4.5 w-4.5" aria-hidden="true" />
-              {micPaused ? 'Resume listening' : 'Start listening'}
-            </button>
-          )}
-          {(micActive || micPaused) && (
-            <button
-              type="button"
-              onClick={onStopMic}
-              className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 px-4 text-base font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-            >
-              <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-              Stop
-            </button>
-          )}
-          <div className="min-w-0">
-            <p className="text-base font-semibold" role="status">{listeningLabel}</p>
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              {status?.inference.available
-                ? `Using ${status.inference.modelName}`
-                : 'AI model unavailable, demo alerts only'}
-            </p>
-          </div>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-8">
+          <SignalPanel
+            event={shown}
+            settings={settings}
+            onAcknowledge={onAcknowledge}
+            onFeedback={onFeedback}
+          />
         </div>
 
-        <div className="lg:max-w-xl">
-          <div
-            role="group"
-            aria-label="Environment profile"
-            className="grid grid-cols-2 gap-1 rounded-lg bg-slate-100 p-1 sm:grid-cols-4 dark:bg-slate-950"
+        <div className="grid grid-cols-2 gap-3 lg:col-span-4 lg:grid-rows-[1fr_auto_auto]">
+          <section
+            aria-label="Listening"
+            className="col-span-2 flex items-center gap-5 rounded-xl border border-line bg-card p-5 lg:flex-col lg:justify-center lg:text-center"
           >
-            {ENVIRONMENT_PROFILES.map((profile) => {
-              const isActive = settings.activeProfile === profile.id;
-              return (
-                <button
-                  key={profile.id}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => onApplyProfile(profile.id)}
-                  className={`min-h-10 cursor-pointer whitespace-nowrap rounded-md px-3.5 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-card text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+            <button
+              type="button"
+              onClick={micActive ? onPauseMic : onStartMic}
+              aria-label={micActive ? 'Pause listening' : micPaused ? 'Resume listening' : 'Start listening'}
+              className={`relative flex h-20 w-20 shrink-0 cursor-pointer items-center justify-center rounded-full text-white transition-colors lg:h-24 lg:w-24 ${
+                micActive ? 'bg-slate-600 hover:bg-slate-500' : 'bg-brand-500 hover:bg-brand-600'
+              }`}
+            >
+              {micActive && (
+                <span
+                  aria-hidden="true"
+                  className={`absolute -inset-2 rounded-full border-2 border-brand-400 ${
+                    settings.reducedMotionAlerts ? '' : 'animate-halo-slow'
                   }`}
+                />
+              )}
+              {micActive ? <Pause className="h-9 w-9" /> : <Mic className="h-9 w-9" />}
+            </button>
+            <div className="min-w-0">
+              <p role="status" className="text-xl font-semibold">{listeningLabel}</p>
+              <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-300">
+                {status?.inference.available
+                  ? `Using ${status.inference.modelName}`
+                  : 'AI model unavailable, demo alerts only'}
+              </p>
+              {(micActive || micPaused) && (
+                <button
+                  type="button"
+                  onClick={onStopMic}
+                  className="mt-3 inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border border-slate-300 px-4 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
                 >
-                  {profile.label}
+                  <Square className="h-3 w-3 fill-current" aria-hidden="true" />
+                  Stop
                 </button>
-              );
-            })}
-          </div>
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{profileNote}</p>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-xl border border-line bg-card px-5 py-4">
+            <p className="text-4xl font-semibold tabular-nums">{todayEvents.length}</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+              {todayEvents.length === 1 ? 'Sound' : 'Sounds'} today
+            </p>
+          </section>
+          <section className="rounded-xl border border-line bg-card px-5 py-4">
+            <p className={`text-4xl font-semibold tabular-nums ${criticalToday > 0 ? 'text-red-700 dark:text-red-400' : ''}`}>
+              {criticalToday}
+            </p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Critical today</p>
+          </section>
+          <button
+            type="button"
+            onClick={() => onNavigate('devices')}
+            className="col-span-2 flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-full border border-line bg-card px-6 text-sm hover:border-slate-400"
+          >
+            <span className="font-medium">Wearable</span>
+            <span className="text-slate-600 dark:text-slate-300">
+              {status?.device.connected ? 'Connected' : 'Not connected'}
+            </span>
+          </button>
         </div>
-      </section>
+      </div>
 
       {micError && (
         <div
           role="alert"
-          className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-800 dark:text-red-200"
+          className="flex items-center gap-3 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-800 dark:text-red-200"
         >
+          <MicOff className="h-5 w-5 shrink-0" aria-hidden="true" />
           {micError}
         </div>
       )}
 
       {/* Sounds being monitored */}
       <section aria-labelledby="sounds-heading">
-        <h2 id="sounds-heading" className="mb-3 mt-3 text-xl font-semibold">
-          Sounds you follow
-        </h2>
+        <h2 id="sounds-heading" className="mb-3 mt-3 text-xl font-semibold">Sounds you follow</h2>
         {saveError && (
           <p role="alert" className="mb-3 text-sm text-red-700 dark:text-red-300">
             That change was not saved. Check the connection and try again.
           </p>
         )}
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {configs.map((cfg) => {
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
+          {configs.map((cfg, idx) => {
             const matches = events.filter((e) => e.category === cfg.category);
             const locked = cfg.isEmergency && cfg.enabled;
             return (
               <li
                 key={cfg.category}
-                className="relative flex items-center gap-3.5 overflow-hidden rounded-xl border border-line bg-card p-4 lg:flex-col lg:items-stretch lg:gap-4"
+                className={`glass relative flex min-h-40 flex-col justify-between gap-4 rounded-xl border border-line bg-card p-4 ${
+                  idx === configs.length - 1 ? 'max-md:col-span-2 max-md:min-h-0' : ''
+                }`}
                 style={signalVars(cfg.ledColor)}
               >
+                <div className="flex items-start justify-between gap-2">
+                  <span
+                    className={`flex h-12 w-12 items-center justify-center rounded-full ${
+                      cfg.enabled
+                        ? 'signal-chip'
+                        : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+                    }`}
+                  >
+                    <SoundCategoryIcon category={cfg.category} className="h-6 w-6" />
+                  </span>
+                  {locked ? (
+                    <span className="py-1.5 text-sm font-medium text-slate-600 dark:text-slate-300">
+                      Always on
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={cfg.enabled}
+                      aria-label={`${cfg.label} alerts`}
+                      disabled={savingCategory !== null}
+                      onClick={() => toggleCategory(cfg.category)}
+                      className="-m-2 flex min-h-11 cursor-pointer items-center p-2"
+                    >
+                      <span aria-hidden="true" className="switch" data-on={cfg.enabled} />
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
                   disabled={matches.length === 0}
                   onClick={() => matches[0] && select(matches[0].id)}
                   aria-label={`${cfg.label}, ${matches.length} logged. Show the latest`}
-                  className="group flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 text-left disabled:cursor-default lg:flex-col lg:items-start"
+                  className="cursor-pointer text-left enabled:hover:underline disabled:cursor-default"
                 >
-                  <span
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-lg ${
-                      cfg.enabled
-                        ? 'bg-[var(--signal)] text-white'
-                        : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-300'
-                    }`}
-                  >
-                    <SoundCategoryIcon category={cfg.category} className="h-6 w-6" />
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-base font-semibold group-enabled:group-hover:underline">
-                      {cfg.label}
-                    </span>
-                    <span className="block text-sm text-slate-600 tabular-nums dark:text-slate-300">
-                      {matches.length} logged
-                    </span>
+                  <span className="block text-base font-semibold">{cfg.label}</span>
+                  <span className="block text-sm text-slate-600 tabular-nums dark:text-slate-300">
+                    {cfg.enabled ? `${matches.length} logged` : 'Off'}
                   </span>
                 </button>
-
-                {locked ? (
-                  <span className="shrink-0 text-sm font-medium text-slate-600 lg:flex lg:min-h-[37px] lg:items-center lg:border-t lg:border-line lg:pt-3 dark:text-slate-300">
-                    Always on
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={cfg.enabled}
-                    aria-label={`${cfg.label} alerts`}
-                    disabled={savingCategory !== null}
-                    onClick={() => toggleCategory(cfg.category)}
-                    className="flex shrink-0 cursor-pointer items-center justify-between gap-2.5 text-sm font-medium text-slate-600 lg:min-h-[37px] lg:border-t lg:border-line lg:pt-3 dark:text-slate-300"
-                  >
-                    <span className="w-6 text-left">{cfg.enabled ? 'On' : 'Off'}</span>
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-6 w-11 items-center rounded-full p-0.5 transition-colors ${
-                        cfg.enabled ? 'bg-brand-500' : 'bg-slate-400 dark:bg-slate-600'
-                      }`}
-                    >
-                      <span
-                        className={`h-5 w-5 rounded-full bg-white transition-transform motion-reduce:transition-none ${
-                          cfg.enabled ? 'translate-x-5' : ''
-                        }`}
-                      />
-                    </span>
-                  </button>
-                )}
               </li>
             );
           })}
         </ul>
       </section>
 
-      <div className="grid grid-cols-1 gap-5 pt-2 lg:grid-cols-12">
-        {/* Recent sounds */}
-        <section
-          aria-labelledby="recent-heading"
-          className="rounded-xl border border-line bg-card lg:col-span-7"
-        >
-          <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4">
-            <h2 id="recent-heading" className="text-xl font-semibold">Recent sounds</h2>
-            <button
-              type="button"
-              onClick={() => onNavigate('history')}
-              className="cursor-pointer text-sm font-medium text-brand-600 hover:underline dark:text-brand-300"
-            >
-              View full history
-            </button>
+      {/* Activity */}
+      <section aria-labelledby="recent-heading" className="pt-2">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 id="recent-heading" className="text-xl font-semibold">Activity</h2>
+          <button
+            type="button"
+            onClick={() => onNavigate('history')}
+            className="cursor-pointer text-sm font-medium text-brand-700 hover:underline dark:text-brand-300"
+          >
+            View full history
+          </button>
+        </div>
+
+        {/* Last 8 hours as one strip. The cards below hold the same events for keyboard users. */}
+        <div className="glass rounded-xl border border-line bg-card px-6 pb-4 pt-5" aria-hidden="true">
+          <div className="relative h-16">
+            <div className="absolute inset-x-0 top-1/2 h-px bg-slate-400/60" />
+            {Array.from({ length: 33 }, (_, i) => (
+              <span
+                key={i}
+                className="absolute top-1/2 w-px -translate-y-1/2 bg-slate-400/60"
+                style={{ left: `${(i / 32) * 100}%`, height: i % 4 === 0 ? 16 : 7 }}
+              />
+            ))}
+            {timelineEvents.map((ev) => {
+              const isShown = shown?.id === ev.id;
+              return (
+                <button
+                  key={ev.id}
+                  type="button"
+                  tabIndex={-1}
+                  title={`${getCategoryLabel(ev.category)}, ${formatRelativeTime(ev.timestamp)}`}
+                  onClick={() => setSelectedId(ev.id)}
+                  className="dense absolute top-0 flex h-16 w-6 -translate-x-1/2 cursor-pointer items-center justify-center"
+                  style={{
+                    left: `${100 - ((now - Date.parse(ev.timestamp)) / (TIMELINE_HOURS * HOUR_MS)) * 100}%`,
+                  }}
+                >
+                  <span
+                    className={`rounded-full transition-[height,width] ${
+                      isShown ? 'w-2 ring-2 ring-slate-900 dark:ring-white' : 'w-1.5'
+                    }`}
+                    style={{
+                      backgroundColor: ev.ledColor,
+                      height: ev.priority === 'critical' ? 56 : ev.priority === 'high' ? 40 : 28,
+                    }}
+                  />
+                </button>
+              );
+            })}
           </div>
-          {events.length === 0 ? (
-            <p className="px-5 pb-6 pt-2 text-sm text-slate-600 dark:text-slate-300">
-              Sounds appear here as soon as they are detected.
-            </p>
-          ) : (
-            <ul className="pb-2">
-              {events.slice(0, 6).map((ev) => {
-                const isShown = shown?.id === ev.id;
-                return (
-                  <li key={ev.id}>
-                    <button
-                      type="button"
-                      aria-pressed={isShown}
-                      onClick={() => select(ev.id)}
-                      className={`flex min-h-15 w-full cursor-pointer items-center gap-3.5 px-5 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800/60 ${
-                        isShown ? 'bg-slate-100 dark:bg-slate-800' : ''
+          <div className="relative mt-2 h-5 text-xs text-slate-600 tabular-nums dark:text-slate-300">
+            {timelineLabels.map((l, i) => (
+              <span
+                key={l.left}
+                className={`absolute whitespace-nowrap ${i === 0 ? '' : '-translate-x-1/2'} ${i % 2 ? 'max-sm:hidden' : ''}`}
+                style={{ left: l.left }}
+              >
+                {l.text}
+              </span>
+            ))}
+            <span className="absolute right-0 font-semibold">Now</span>
+          </div>
+        </div>
+
+        {events.length === 0 ? (
+          <p className="mt-4 text-slate-600 dark:text-slate-300">
+            Sounds appear here as soon as they are detected.
+          </p>
+        ) : (
+          <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {events.slice(0, 6).map((ev) => {
+              const isShown = shown?.id === ev.id;
+              return (
+                <li key={ev.id}>
+                  <button
+                    type="button"
+                    aria-pressed={isShown}
+                    onClick={() => select(ev.id)}
+                    className={`glass flex w-full cursor-pointer items-center gap-4 rounded-xl border bg-card p-3.5 text-left ${
+                      isShown ? 'border-slate-500 dark:border-slate-300' : 'border-line hover:border-slate-400'
+                    }`}
+                  >
+                    <span
+                      className="signal-chip flex h-14 w-14 shrink-0 items-center justify-center rounded-lg"
+                      style={signalVars(ev.ledColor)}
+                    >
+                      <SoundCategoryIcon category={ev.category} className="h-7 w-7" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-base font-semibold">
+                        {getCategoryLabel(ev.category)}
+                      </span>
+                      <span className="block text-sm text-slate-600 tabular-nums dark:text-slate-300">
+                        {formatRelativeTime(ev.timestamp)}, {Math.round(ev.confidence * 100)}%
+                        {ev.source === 'demo' ? ', demo' : ''}
+                      </span>
+                    </span>
+                    <span
+                      className={`shrink-0 text-sm ${
+                        ev.acknowledged
+                          ? 'text-slate-500 dark:text-slate-400'
+                          : 'font-semibold text-red-700 dark:text-red-300'
                       }`}
                     >
-                      <span
-                        className="signal-chip flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
-                        style={signalVars(ev.ledColor)}
-                      >
-                        <SoundCategoryIcon category={ev.category} className="h-5 w-5" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-base font-medium">
-                          {getCategoryLabel(ev.category)}
-                        </span>
-                        <span className="block text-sm text-slate-600 tabular-nums dark:text-slate-300">
-                          {Math.round(ev.confidence * 100)}% confidence
-                          {ev.source === 'demo' ? ', demo' : ''}
-                        </span>
-                      </span>
-                      <span className="shrink-0 text-right text-sm tabular-nums">
-                        {formatRelativeTime(ev.timestamp)}
-                        <span
-                          className={`block ${
-                            ev.acknowledged
-                              ? 'text-slate-500 dark:text-slate-400'
-                              : 'font-semibold text-red-700 dark:text-red-300'
-                          }`}
-                        >
-                          {ev.alertStatus !== 'delivered' ? 'No alert sent' : ev.acknowledged ? 'Seen' : 'Not seen'}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
-        {/* Activity and system state */}
-        <section
-          aria-labelledby="activity-heading"
-          className="flex flex-col rounded-xl border border-line bg-card p-5 lg:col-span-5"
-        >
-          <h2 id="activity-heading" className="text-xl font-semibold">Last 8 hours</h2>
-          <p className="mt-1 text-sm text-slate-600 tabular-nums dark:text-slate-300">
-            {todayEvents.length} {todayEvents.length === 1 ? 'sound' : 'sounds'} today,{' '}
-            {criticalToday} critical
-          </p>
-          <div className="mt-4 h-44 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={timeline} margin={{ top: 4, right: 0, left: -30, bottom: 0 }}>
-                <CartesianGrid stroke="var(--line)" vertical={false} />
-                <XAxis
-                  dataKey="label"
-                  tick={{ fill: 'currentColor', fontSize: 12 }}
-                  axisLine={{ stroke: 'var(--line)' }}
-                  tickLine={false}
-                  interval="preserveStartEnd"
-                  minTickGap={16}
-                />
-                <YAxis
-                  allowDecimals={false}
-                  domain={[0, (max: number) => Math.max(3, max)]}
-                  tick={{ fill: 'currentColor', fontSize: 12 }}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  cursor={{ fill: 'var(--line)', opacity: 0.4 }}
-                  contentStyle={{
-                    backgroundColor: 'var(--card)',
-                    border: '1px solid var(--line)',
-                    borderRadius: 8,
-                    fontSize: 13,
-                  }}
-                  itemStyle={{ color: 'inherit' }}
-                />
-                <Bar dataKey="critical" name="Critical" stackId="a" fill="var(--chart-critical)" maxBarSize={28} isAnimationActive={false} />
-                <Bar dataKey="other" name="Other" stackId="a" fill="var(--chart-other)" maxBarSize={28} isAnimationActive={false} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <ul className="mt-2 flex gap-5 text-sm text-slate-600 dark:text-slate-300">
-            <li className="flex items-center gap-2">
-              <span aria-hidden="true" className="h-3 w-3 rounded-sm bg-[var(--chart-critical)]" />
-              Critical
-            </li>
-            <li className="flex items-center gap-2">
-              <span aria-hidden="true" className="h-3 w-3 rounded-sm bg-[var(--chart-other)]" />
-              Other sounds
-            </li>
+                      {ev.alertStatus !== 'delivered' ? 'No alert' : ev.acknowledged ? 'Seen' : 'Not seen'}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
-
-          <dl className="mt-auto grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 border-t border-line pt-4 text-sm max-lg:mt-5">
-            <dt className="text-slate-600 dark:text-slate-300">Wearable</dt>
-            <dd className="text-right font-medium">{status?.device.connected ? 'Connected' : 'Not connected'}</dd>
-            <dt className="text-slate-600 dark:text-slate-300">AI model</dt>
-            <dd className="text-right font-medium">{status?.inference.available ? 'Ready' : 'Unavailable'}</dd>
-            <dt className="text-slate-600 dark:text-slate-300">Audio clips processed</dt>
-            <dd className="text-right font-medium tabular-nums">{status?.detection.processedChunks ?? 0}</dd>
-          </dl>
-        </section>
-      </div>
+        )}
+      </section>
     </div>
   );
 }

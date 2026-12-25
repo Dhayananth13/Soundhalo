@@ -202,7 +202,7 @@ export function DeviceManagementView({
               type="button"
               disabled={saving}
               onClick={handleSave}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600 disabled:opacity-50 cursor-pointer"
             >
               <Save className="h-4 w-4" aria-hidden="true" />
               {saving ? 'Saving...' : 'Save device config'}
@@ -231,7 +231,7 @@ export function DeviceManagementView({
               <button
                 type="button"
                 onClick={handleDispatch}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
                 Queue alert payload
